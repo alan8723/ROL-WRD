@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar } from './components/common/Navbar';
+import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio';
-import { HojaPersonaje } from './pages/HojaPersonaje';
+import { HojaPersonaje } from './components/character/HojaPersonaje';
 import { SalaJuego } from './pages/SalaJuego';
 
 export function App() {
   const [vistaActual, setVistaActual] = useState('inicio');
   const [hayCambiosSinGuardar, setHayCambiosSinGuardar] = useState(false);
+  const [toast, setToast] = useState({ mensaje: '', tipo: 'info' });
+
+  const mostrarAviso = (mensaje, tipo = 'info') => {
+    setToast({ mensaje, tipo });
+    setTimeout(() => {
+      setToast({ mensaje: '', tipo: 'info' });
+    }, 3500);
+  };
 
   const manejarNavegacion = (nuevaVista) => {
     if (nuevaVista === vistaActual) return;
@@ -35,10 +44,17 @@ export function App() {
           <HojaPersonaje
             hayCambiosSinGuardar={hayCambiosSinGuardar}
             setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+            onNotificar={mostrarAviso}
           />
         )}
         {vistaActual === 'sala' && <SalaJuego onNavegar={manejarNavegacion} />}
       </main>
+
+      <ToastAviso
+        mensaje={toast.mensaje}
+        tipo={toast.tipo}
+        onCerrar={() => setToast({ mensaje: '', tipo: 'info' })}
+      />
     </div>
   );
 }

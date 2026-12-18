@@ -1,0 +1,33 @@
+.toast-aviso {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: #3e2723;
+  color: #f5ebda;
+  padding: 12px 18px;
+  border-radius: 6px;
+  border-left: 4px solid #e67e22;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1000;
+}
+
+.toast-exito {
+  border-left-color: #4caf50;
+}
+
+.toast-error {
+  border-left-color: #d9534f;
+}
+
+.toast-cerrar {
+  background: transparent;
+  border: none;
+  color: #f5ebda;
+  font-size: 1.2rem;
+  cursor: pointer;
+  line-height: 1;
+}

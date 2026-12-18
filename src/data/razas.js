@@ -1,0 +1,42 @@
+export const datosRazas = {
+  angel: {
+    nombre: 'Ángel',
+    bonos: { canalizacion: 1 },
+    detalles: { tamano: 'Mediano-Alto', manaBase: 14 },
+    dotesPermitidos: ['alas', 'resolucion'],
+    habilidad: 'Imbuir',
+    idiomas: 'Ixiano, Divino',
+  },
+  demonio: {
+    nombre: 'Demonio',
+    bonos: { fuerza: 1 },
+    detalles: { tamano: 'Alto', manaBase: 18 },
+    dotesPermitidos: ['sangre_ardiente', 'piel_demoniaca', 'sed_de_batalla', 'resolucion'],
+    habilidad: 'Frenesí',
+    idiomas: 'Ixiano, Secrario',
+  },
+  elfo: {
+    nombre: 'Elfo',
+    bonos: { sabiduria: 1 },
+    detalles: { tamano: 'Mediano', manaBase: 12 },
+    dotesPermitidos: ['afinidad_natural', 'resolucion'],
+    habilidad: 'Sentidos Agudos (Ventaja en Percepción y rastreo).',
+    idiomas: 'Ixiano, Élfico',
+  },
+  kenko: {
+    nombre: 'Kenko',
+    bonos: { destreza: 1 },
+    detalles: { tamano: 'Mediano', manaBase: 10 },
+    dotesPermitidos: ['alas_planeadoras', 'resolucion'],
+    habilidad: 'Imitación (Reproduce con precisión voces o sonidos).',
+    idiomas: 'Ixiano, Aviar',
+  },
+  enano: {
+    nombre: 'Enano',
+    bonos: { resistencia: 1 },
+    detalles: { tamano: 'Pequeño', manaBase: 8 },
+    dotesPermitidos: ['resolucion'],
+    habilidad: 'Visión en la oscuridad.',
+    idiomas: 'Ixiano',
+  },
+};
