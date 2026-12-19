@@ -3,6 +3,7 @@ import { Navbar } from './components/common/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio';
 import { HojaPersonaje } from './pages/HojaPersonaje';
+import { HojaPersonajeEditar } from './pages/HojaPersonajeEditar';
 import { MisPersonajes } from './pages/MisPersonajes';
 import { SalaJuego } from './pages/SalaJuego';
 
@@ -63,21 +64,30 @@ export function App() {
 
       <main className="app-contenido">
         {vistaActual === 'inicio' && <Inicio onNavegar={manejarNavegacion} />}
-        {vistaActual === 'personaje' && (
-          <HojaPersonaje
-            key={personajeActivo?.id || 'nuevo'}
-            modo={modoHoja}
-            personajeInicial={personajeActivo}
-            hayCambiosSinGuardar={hayCambiosSinGuardar}
-            setHayCambiosSinGuardar={setHayCambiosSinGuardar}
-            onNotificar={mostrarAviso}
-            onGuardadoExitoso={() => {
-              setPersonajeActivo(null);
-              setModoHoja('crear');
-              setVistaActual('mis-personajes');
-            }}
-          />
-        )}
+        {vistaActual === 'personaje' &&
+          (modoHoja === 'editar' && personajeActivo ? (
+            <HojaPersonajeEditar
+              key={personajeActivo.id}
+              personajeInicial={personajeActivo}
+              hayCambiosSinGuardar={hayCambiosSinGuardar}
+              setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+              onNotificar={mostrarAviso}
+              onVolver={() => manejarNavegacion('mis-personajes')}
+            />
+          ) : (
+            <HojaPersonaje
+              key="nuevo"
+              modo="crear"
+              hayCambiosSinGuardar={hayCambiosSinGuardar}
+              setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+              onNotificar={mostrarAviso}
+              onGuardadoExitoso={() => {
+                setPersonajeActivo(null);
+                setModoHoja('crear');
+                setVistaActual('mis-personajes');
+              }}
+            />
+          ))}
         {vistaActual === 'mis-personajes' && (
           <MisPersonajes
             onCrearNuevo={abrirNuevoPersonaje}

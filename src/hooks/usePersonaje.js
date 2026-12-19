@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { guardarPersonaje } from '../utils/storage';
 import {
   ESTADO_INICIAL_PERSONAJE,
+  obtenerMinimosPersonaje,
   aplicarBajadaNivel,
   aplicarRestaAtributo,
   aplicarCambioTrasfondo,
@@ -32,6 +33,9 @@ export function usePersonaje({
   const [personaje, setPersonaje] = useState(
     () => personajeInicial || ESTADO_INICIAL_PERSONAJE
   );
+
+  const { nivelMinimo, atributosMinimos, subatributosMinimos } =
+    obtenerMinimosPersonaje(personaje, personajeInicial, modoJugador);
 
   useEffect(() => {
     const manejarAntesDeSalir = (evento) => {
@@ -77,7 +81,7 @@ export function usePersonaje({
   const cambiarNivel = (delta) => {
     if (delta > 0 && personaje.nivel < 20) {
       actualizarPersonaje((prev) => ({ ...prev, nivel: prev.nivel + 1 }));
-    } else if (delta < 0 && personaje.nivel > 1) {
+    } else if (delta < 0 && modoJugador === 'crear' && personaje.nivel > nivelMinimo) {
       actualizarPersonaje(aplicarBajadaNivel);
       onNotificar?.('Puntos de atributos reiniciados al bajar de nivel.', 'info');
     }
@@ -95,87 +99,90 @@ export function usePersonaje({
   };
 
   const restarAtributo = (atr) => {
-    if (personaje.atributos[atr] > 1) {
-      actualizarPersonaje((prev) => aplicarRestaAtributo(prev, atr));
+      const minimo = atributosMinimos[atr] ?? 1;
+      if (personaje.atributos[atr] > minimo) {
+        actualizarPersonaje((prev) => aplicarRestaAtributo(prev, atr, subatributosMinimos));
+      }
+    };
+
+    const sumarSubatributo = (sub, padre) => {
+      if (personaje.reservas[padre] > 0 && obtenerSubatributoTotal(sub) < 10) {
+        actualizarPersonaje((prev) => ({
+          ...prev,
+          subatributos: { ...prev.subatributos, [sub]: prev.subatributos[sub] + 1 },
+          reservas: { ...prev.reservas, [padre]: prev.reservas[padre] - 1 },
+        }));
+      }
+    };
+
+    const restarSubatributo = (sub, padre) => {
+        const minimo = subatributosMinimos[sub] ?? 0;
+        if (personaje.subatributos[sub] > minimo) {
+          actualizarPersonaje((prev) => ({
+            ...prev,
+            subatributos: { ...prev.subatributos, [sub]: prev.subatributos[sub] - 1 },
+            reservas: { ...prev.reservas, [padre]: prev.reservas[padre] + 1 },
+          }));
+        }
+      };
+
+      const manejarCambioRaza = (nuevaRaza) => {
+        actualizarPersonaje((prev) => ({ ...prev, raza: nuevaRaza, dotesActivos: [] }));
+      };
+
+      const manejarCambioTrasfondo = (nuevoTrasfondo) => {
+        actualizarPersonaje((prev) => aplicarCambioTrasfondo(prev, nuevoTrasfondo));
+      };
+
+      const toggleDote = (idDote) => {
+        const res = alternarEnLista(personaje.dotesActivos, idDote, 1);
+        if (res.excedido) return onNotificar?.('Solo puedes elegir 1 Dote de raza.', 'error');
+        actualizarPersonaje((prev) => ({ ...prev, dotesActivos: res.lista }));
+      };
+
+      const toggleRasgo = (idRasgo) => {
+        const res = alternarEnLista(personaje.rasgosActivos, idRasgo, 5);
+        if (res.excedido) return onNotificar?.('Has alcanzado el límite máximo de 5 rasgos.', 'error');
+        actualizarPersonaje((prev) => ({ ...prev, rasgosActivos: res.lista }));
+      };
+
+      const guardarPersonajeLocal = () => {
+        if (!validarYConfirmarCreacion(personaje, modoJugador, onNotificar)) return null;
+
+        const paquete = construirPaquetePersonaje({
+          personaje,
+          vidaTotal,
+          manaTotal,
+          resistenciaTotal,
+          obtenerSubatributoTotal,
+          textoPasivasAutomatico,
+        });
+        const guardado = guardarPersonaje(paquete);
+        setPersonaje(guardado);
+        setHayCambiosSinGuardar(false);
+        onNotificar?.(
+          `¡Personaje "${guardado.nombre}" ${modoJugador === 'crear' ? 'creado' : 'actualizado'} correctamente!`,
+          'exito'
+        );
+        if (modoJugador === 'crear') onGuardadoExitoso?.(guardado);
+        return guardado;
+      };
+
+      const reiniciarHoja = () => {
+        if (
+          hayCambiosSinGuardar &&
+          !window.confirm('¿Seguro que deseas limpiar toda la hoja? Se perderán los datos actuales.')
+        ) return;
+        setPersonaje(ESTADO_INICIAL_PERSONAJE);
+        setHayCambiosSinGuardar(false);
+        onNotificar?.('Hoja reiniciada.', 'info');
+      };
+
+      return {
+        personaje, nivelMinimo, atributosMinimos, subatributosMinimos,
+        puntosAtrDisponibles, obtenerSubatributoTotal, vidaTotal, manaTotal,
+        textoPasivasAutomatico, actualizarPersonaje, cambiarNivel, sumarAtributo,
+        restarAtributo, sumarSubatributo, restarSubatributo, manejarCambioRaza,
+        manejarCambioTrasfondo, toggleDote, toggleRasgo, guardarPersonajeLocal, reiniciarHoja,
+      };
     }
-  };
-
-  const sumarSubatributo = (sub, padre) => {
-    if (personaje.reservas[padre] > 0 && obtenerSubatributoTotal(sub) < 10) {
-      actualizarPersonaje((prev) => ({
-        ...prev,
-        subatributos: { ...prev.subatributos, [sub]: prev.subatributos[sub] + 1 },
-        reservas: { ...prev.reservas, [padre]: prev.reservas[padre] - 1 },
-      }));
-    }
-  };
-
-  const restarSubatributo = (sub, padre) => {
-    if (personaje.subatributos[sub] > 0) {
-      actualizarPersonaje((prev) => ({
-        ...prev,
-        subatributos: { ...prev.subatributos, [sub]: prev.subatributos[sub] - 1 },
-        reservas: { ...prev.reservas, [padre]: prev.reservas[padre] + 1 },
-      }));
-    }
-  };
-
-  const manejarCambioRaza = (nuevaRaza) => {
-    actualizarPersonaje((prev) => ({ ...prev, raza: nuevaRaza, dotesActivos: [] }));
-  };
-
-  const manejarCambioTrasfondo = (nuevoTrasfondo) => {
-    actualizarPersonaje((prev) => aplicarCambioTrasfondo(prev, nuevoTrasfondo));
-  };
-
-  const toggleDote = (idDote) => {
-    const res = alternarEnLista(personaje.dotesActivos, idDote, 1);
-    if (res.excedido) return onNotificar?.('Solo puedes elegir 1 Dote de raza.', 'error');
-    actualizarPersonaje((prev) => ({ ...prev, dotesActivos: res.lista }));
-  };
-
-  const toggleRasgo = (idRasgo) => {
-    const res = alternarEnLista(personaje.rasgosActivos, idRasgo, 5);
-    if (res.excedido) return onNotificar?.('Has alcanzado el límite máximo de 5 rasgos.', 'error');
-    actualizarPersonaje((prev) => ({ ...prev, rasgosActivos: res.lista }));
-  };
-
-  const guardarPersonajeLocal = () => {
-    if (!validarYConfirmarCreacion(personaje, modoJugador, onNotificar)) return null;
-
-    const paquete = construirPaquetePersonaje({
-      personaje,
-      vidaTotal,
-      manaTotal,
-      resistenciaTotal,
-      obtenerSubatributoTotal,
-      textoPasivasAutomatico,
-    });
-    const guardado = guardarPersonaje(paquete);
-    setPersonaje(guardado);
-    setHayCambiosSinGuardar(false);
-    onNotificar?.(
-      `¡Personaje "${guardado.nombre}" ${modoJugador === 'crear' ? 'creado' : 'actualizado'} correctamente!`,
-      'exito'
-    );
-    if (modoJugador === 'crear') onGuardadoExitoso?.(guardado);
-    return guardado;
-  };
-
-  const reiniciarHoja = () => {
-    if (
-      hayCambiosSinGuardar &&
-      !window.confirm('¿Seguro que deseas limpiar toda la hoja? Se perderán los datos actuales.')
-    ) return;
-    setPersonaje(ESTADO_INICIAL_PERSONAJE);
-    setHayCambiosSinGuardar(false);
-    onNotificar?.('Hoja reiniciada.', 'info');
-  };
-
-  return {
-    personaje, puntosAtrDisponibles, obtenerSubatributoTotal, vidaTotal, manaTotal,
-    textoPasivasAutomatico, actualizarPersonaje, cambiarNivel, sumarAtributo,
-    restarAtributo, sumarSubatributo, restarSubatributo, manejarCambioRaza,
-    manejarCambioTrasfondo, toggleDote, toggleRasgo, guardarPersonajeLocal, reiniciarHoja,
-  };
-}

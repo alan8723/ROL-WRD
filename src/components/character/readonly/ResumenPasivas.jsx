@@ -1,4 +1,5 @@
 import { datosRazas, datosDotes, datosRasgos } from '../../../data';
+import './ResumenBloques.css';
 
 export function ResumenPasivas({ personaje }) {
   const infoRaza = datosRazas[personaje.raza];

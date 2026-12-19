@@ -1,11 +1,15 @@
 import { datosRazas, datosClases, datosTrasfondos } from '../../../data';
+import './ResumenBloques.css';
 
-export function ResumenCabecera({ personaje }) {
+export function ResumenCabecera({ personaje, estadisticasOverride = null }) {
   const raza = datosRazas[personaje.raza]?.nombre || personaje.raza || 'Sin raza';
   const clase = datosClases[personaje.clase]?.nombre || personaje.clase || 'Sin clase';
   const trasfondo =
     datosTrasfondos[personaje.trasfondo]?.nombre || personaje.trasfondo || '';
-  const stats = personaje.estadisticasCalculadas || {};
+  const stats = {
+    ...(personaje.estadisticasCalculadas || {}),
+    ...(estadisticasOverride || {}),
+  };
 
   return (
     <section className="dm-resumen-cabecera">

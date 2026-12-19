@@ -1,4 +1,4 @@
-export const DADOS_DISPONIBLES = [4, 6, 8, 10, 12, 20];
+export const DADOS_DISPONIBLES = [3, 4, 6, 8, 10, 12, 20];
 export const MIN_CANTIDAD_DADOS = 1;
 export const MAX_CANTIDAD_DADOS = 10;
 

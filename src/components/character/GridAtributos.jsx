@@ -10,6 +10,15 @@ export function GridAtributos({
   onRestarAtributo,
   onSumarSubatributo,
   onRestarSubatributo,
+  atributosMinimos = { fisico: 1, capacidad: 1, constitucion: 1 },
+  subatributosMinimos = {
+    fuerza: 0,
+    destreza: 0,
+    carisma: 0,
+    sabiduria: 0,
+    resistencia: 0,
+    canalizacion: 0,
+  },
 }) {
   return (
     <div className="grid-atributos">
@@ -37,7 +46,7 @@ export function GridAtributos({
                 type="button"
                 className="btn-punto"
                 onClick={() => onRestarAtributo(padre)}
-                disabled={atributos[padre] <= 1}
+                disabled={atributos[padre] <= (atributosMinimos[padre] ?? 1)}
               >
                 -
               </button>
@@ -64,7 +73,7 @@ export function GridAtributos({
                       type="button"
                       className="btn-punto"
                       onClick={() => onRestarSubatributo(hijo, padre)}
-                      disabled={subatributos[hijo] <= 0}
+                      disabled={subatributos[hijo] <= (subatributosMinimos[hijo] ?? 0)}
                     >
                       -
                     </button>

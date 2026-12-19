@@ -29,6 +29,27 @@ export const ESTADO_INICIAL_PERSONAJE = {
   notas: '',
 };
 
+export function obtenerMinimosPersonaje(personaje, personajeInicial, modoJugador) {
+  if (modoJugador !== 'editar') {
+    return {
+      nivelMinimo: 1,
+      atributosMinimos: ESTADO_INICIAL_PERSONAJE.atributos,
+      subatributosMinimos: ESTADO_INICIAL_PERSONAJE.subatributos,
+    };
+  }
+  return {
+    nivelMinimo: personaje.nivelMinimo || personajeInicial?.nivel || 1,
+    atributosMinimos:
+      personaje.atributosBase ||
+      personajeInicial?.atributos ||
+      ESTADO_INICIAL_PERSONAJE.atributos,
+    subatributosMinimos:
+      personaje.subatributosBase ||
+      personajeInicial?.subatributos ||
+      ESTADO_INICIAL_PERSONAJE.subatributos,
+  };
+}
+
 export function aplicarBajadaNivel(prev) {
   return {
     ...prev,
@@ -39,16 +60,20 @@ export function aplicarBajadaNivel(prev) {
   };
 }
 
-export function aplicarRestaAtributo(prev, atr) {
+export function aplicarRestaAtributo(prev, atr, subatributosMinimos = {}) {
   const nuevoValor = prev.atributos[atr] - 1;
   const nuevosSub = { ...prev.subatributos };
+  let gastadosEnHijos = 0;
   hijosDe[atr].forEach((hijo) => {
-    nuevosSub[hijo] = 0;
+    const minimo = subatributosMinimos[hijo] || 0;
+    nuevosSub[hijo] = minimo;
+    gastadosEnHijos += minimo;
   });
+  const totalReservaBase = nuevoValor >= 10 ? nuevoValor + 1 : nuevoValor;
   return {
     ...prev,
     atributos: { ...prev.atributos, [atr]: nuevoValor },
-    reservas: { ...prev.reservas, [atr]: nuevoValor },
+    reservas: { ...prev.reservas, [atr]: Math.max(0, totalReservaBase - gastadosEnHijos) },
     subatributos: nuevosSub,
   };
 }
