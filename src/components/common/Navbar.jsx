@@ -35,6 +35,15 @@ export function Navbar({ vistaActual, onNavegar, hayCambiosSinGuardar }) {
         <li>
           <button
             type="button"
+            className={`nav-btn ${vistaActual === 'mis-personajes' ? 'activo' : ''}`}
+            onClick={() => onNavegar('mis-personajes')}
+          >
+            Mis Personajes
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
             className={`nav-btn ${vistaActual === 'sala' ? 'activo' : ''}`}
             onClick={() => onNavegar('sala')}
           >

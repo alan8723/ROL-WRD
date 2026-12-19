@@ -10,7 +10,14 @@ import './HojaPersonaje.css';
 
 
 
-export function HojaPersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, onNotificar }) {
+export function HojaPersonaje({
+  modo = 'crear',
+  personajeInicial = null,
+  hayCambiosSinGuardar,
+  setHayCambiosSinGuardar,
+  onNotificar,
+  onGuardadoExitoso,
+}) {
 
   const {
     personaje,
@@ -31,7 +38,14 @@ export function HojaPersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, o
     toggleRasgo,
     guardarPersonajeLocal,
     reiniciarHoja,
-  } = usePersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, onNotificar });
+  } = usePersonaje({
+    modo,
+    personajeInicial,
+    hayCambiosSinGuardar,
+    setHayCambiosSinGuardar,
+    onNotificar,
+    onGuardadoExitoso,
+  });
 
 
   return (

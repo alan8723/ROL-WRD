@@ -1,0 +1,74 @@
+.barra-recurso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barra-recurso-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.98rem;
+  font-weight: bold;
+}
+
+.barra-recurso-etiqueta {
+  font-family: var(--fuente-titulos);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+}
+
+.barra-recurso-valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-recurso-pista {
+  width: 100%;
+  height: 14px;
+  background-color: rgba(62, 39, 35, 0.2);
+  border: 1px solid var(--color-madera-borde);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.barra-recurso-relleno {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.barra-recurso--vida .barra-recurso-relleno {
+  background: linear-gradient(90deg, #7b241c, #c0392b);
+}
+
+.barra-recurso--mana .barra-recurso-relleno {
+  background: linear-gradient(90deg, #1b4f72, #2e86c1);
+}
+
+.barra-recurso-controles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.btn-recurso {
+  padding: 4px 0;
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: var(--color-tinta-oscura);
+  background-color: rgba(245, 235, 218, 0.85);
+  border: 1px solid var(--color-madera-borde);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-recurso:hover:not(:disabled) {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+.btn-recurso:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,6 +1,7 @@
 // src/hooks/usePersonaje.js
 import { useState, useEffect, useMemo } from 'react';
 import { datosTrasfondos, hijosDe } from '../data';
+import { guardarPersonaje } from '../utils/storage';
 import {
     calcularPuntosAtrDisponibles,
     calcularBonosRasgos,
@@ -40,11 +41,16 @@ const ESTADO_INICIAL_PERSONAJE = {
 };
 
 export function usePersonaje({
+    modo = 'crear',
+    personajeInicial = null,
     hayCambiosSinGuardar,
     setHayCambiosSinGuardar,
     onNotificar,
+    onGuardadoExitoso,
 }) {
-    const [personaje, setPersonaje] = useState(ESTADO_INICIAL_PERSONAJE);
+    const [personaje, setPersonaje] = useState(
+        () => personajeInicial || ESTADO_INICIAL_PERSONAJE
+    );
 
     useEffect(() => {
         const manejarAntesDeSalir = (evento) => {
@@ -227,7 +233,25 @@ export function usePersonaje({
         }
     };
     const guardarPersonajeLocal = () => {
-        const paquetePersonaje = {
+        // Validación mínima antes de crear/guardar
+        if (!personaje.nombre.trim() || !personaje.raza || !personaje.clase) {
+            onNotificar?.(
+                'Completa al menos Nombre, Raza y Clase antes de guardar.',
+                'error'
+            );
+            return null;
+        }
+
+        // Confirmación con advertencia solo al crear un personaje nuevo
+        if (modo === 'crear') {
+            const confirmar = window.confirm(
+                `¿Seguro que deseas crear a "${personaje.nombre.trim()}"?\n\n` +
+                'Una vez guardado, no podrás modificar el nombre, retrato, raza, clase, trasfondo, dote, rasgos ni bajar el nivel o los puntos ya asignados.'
+            );
+            if (!confirmar) return null;
+        }
+
+        const paquete = {
             ...personaje,
             estadisticasCalculadas: {
                 vida: vidaTotal,
@@ -244,15 +268,22 @@ export function usePersonaje({
                 },
             },
             pasivasGeneradas: textoPasivasAutomatico,
-            fechaGuardado: new Date().toISOString(),
         };
 
-        localStorage.setItem('sistema_ix_personaje_borrador', JSON.stringify(paquetePersonaje));
+        const guardado = guardarPersonaje(paquete);
+        setPersonaje(guardado);
         setHayCambiosSinGuardar(false);
         onNotificar?.(
-            `¡Personaje "${personaje.nombre || 'Sin nombre'}" guardado localmente!`,
+            `¡Personaje "${guardado.nombre}" ${modo === 'crear' ? 'creado' : 'actualizado'} correctamente!`,
             'exito'
         );
+
+        // Si estaba en modo 'crear', redirigimos a Mis Personajes
+        if (modo === 'crear') {
+            onGuardadoExitoso?.(guardado);
+        }
+
+        return guardado;
     };
 
     const reiniciarHoja = () => {

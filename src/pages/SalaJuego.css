@@ -1,0 +1,187 @@
+.sala-juego {
+  max-width: 1180px;
+  width: 100%;
+  padding: 32px;
+  background-color: var(--color-pergamino-suave);
+  border: 2px solid var(--color-madera-borde);
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.sala-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-madera-borde);
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.sala-header h1 {
+  font-family: var(--fuente-titulos);
+  font-size: 2.1rem;
+  color: var(--color-tinta-oscura);
+}
+
+.sala-subtitulo {
+  font-style: italic;
+  font-size: 1.1rem;
+  margin-top: 4px;
+}
+
+.sala-layout {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 24px;
+  align-items: start;
+}
+
+.sala-seccion-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  color: var(--color-tinta-oscura);
+  margin-bottom: 14px;
+}
+
+.sala-vacia {
+  padding: 40px 20px;
+  text-align: center;
+  background-color: var(--color-pergamino-transparente);
+  border: 1px dashed var(--color-madera-borde);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.15rem;
+}
+
+.sala-lista-personajes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.sala-tarjeta-pj {
+  background-color: var(--color-pergamino-transparente);
+  border: 2px solid var(--color-madera-borde);
+  border-radius: 4px;
+  padding: 16px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sala-pj-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sala-pj-retrato {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-madera-borde);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--color-campo-fondo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fuente-titulos);
+  font-size: 1.8rem;
+  color: var(--color-madera-borde);
+}
+
+.sala-pj-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sala-pj-info {
+  min-width: 0;
+}
+
+.sala-pj-info h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1.2rem;
+  color: var(--color-tinta-oscura);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sala-pj-meta {
+  font-size: 0.98rem;
+  margin-top: 2px;
+}
+
+.sala-pj-extra {
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.sala-pj-recursos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sala-pj-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sala-pj-acciones .btn-sala {
+  flex: 1;
+}
+
+.btn-sala {
+  padding: 8px 14px;
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  font-size: 0.9rem;
+  border: 2px solid var(--color-madera-borde);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-sala-primario {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+.btn-sala-primario:hover {
+  background-color: var(--color-tinta-oscura);
+}
+
+.btn-sala-secundario {
+  background-color: transparent;
+  color: var(--color-madera-borde);
+}
+
+.btn-sala-secundario:hover {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+@media (max-width: 900px) {
+  .sala-juego {
+    padding: 20px;
+  }
+
+  .sala-layout {
+    grid-template-columns: 1fr;
+  }
+}

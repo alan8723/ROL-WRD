@@ -3,10 +3,13 @@ import { Navbar } from './components/common/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio';
 import { HojaPersonaje } from './pages/HojaPersonaje';
+import { MisPersonajes } from './pages/MisPersonajes';
 import { SalaJuego } from './pages/SalaJuego';
 
 export function App() {
   const [vistaActual, setVistaActual] = useState('inicio');
+  const [modoHoja, setModoHoja] = useState('crear');
+  const [personajeActivo, setPersonajeActivo] = useState(null);
   const [hayCambiosSinGuardar, setHayCambiosSinGuardar] = useState(false);
   const [toast, setToast] = useState({ mensaje: '', tipo: 'info' });
 
@@ -25,9 +28,29 @@ export function App() {
         'Tienes cambios sin guardar en tu Hoja de Personaje. Si sales ahora podrías perderlos. ¿Deseas continuar?'
       );
       if (!confirmar) return;
+      setHayCambiosSinGuardar(false);
+    }
+
+    if (nuevaVista === 'personaje') {
+      setModoHoja('crear');
+      setPersonajeActivo(null);
     }
 
     setVistaActual(nuevaVista);
+  };
+
+  const abrirNuevoPersonaje = () => {
+    setModoHoja('crear');
+    setPersonajeActivo(null);
+    setHayCambiosSinGuardar(false);
+    setVistaActual('personaje');
+  };
+
+  const abrirEditarPersonaje = (personaje) => {
+    setModoHoja('editar');
+    setPersonajeActivo(personaje);
+    setHayCambiosSinGuardar(false);
+    setVistaActual('personaje');
   };
 
   return (
@@ -42,12 +65,32 @@ export function App() {
         {vistaActual === 'inicio' && <Inicio onNavegar={manejarNavegacion} />}
         {vistaActual === 'personaje' && (
           <HojaPersonaje
+            key={personajeActivo?.id || 'nuevo'}
+            modo={modoHoja}
+            personajeInicial={personajeActivo}
             hayCambiosSinGuardar={hayCambiosSinGuardar}
             setHayCambiosSinGuardar={setHayCambiosSinGuardar}
             onNotificar={mostrarAviso}
+            onGuardadoExitoso={() => {
+              setPersonajeActivo(null);
+              setModoHoja('crear');
+              setVistaActual('mis-personajes');
+            }}
           />
         )}
-        {vistaActual === 'sala' && <SalaJuego onNavegar={manejarNavegacion} />}
+        {vistaActual === 'mis-personajes' && (
+          <MisPersonajes
+            onCrearNuevo={abrirNuevoPersonaje}
+            onEditarPersonaje={abrirEditarPersonaje}
+            onNotificar={mostrarAviso}
+          />
+        )}
+        {vistaActual === 'sala' && (
+          <SalaJuego
+            onNavegar={manejarNavegacion}
+            onAbrirPersonaje={abrirEditarPersonaje}
+          />
+        )}
       </main>
 
       <ToastAviso
