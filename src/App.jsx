@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navbar } from './components/common/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio';
-import { HojaPersonaje } from './components/character/HojaPersonaje';
+import { HojaPersonaje } from './pages/HojaPersonaje';
 import { SalaJuego } from './pages/SalaJuego';
 
 export function App() {
