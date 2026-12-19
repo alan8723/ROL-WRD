@@ -12,6 +12,7 @@ import {
 
 const ESTADO_INICIAL_PERSONAJE = {
     nombre: '',
+    imagen: '',
     raza: '',
     clase: '',
     trasfondo: '',

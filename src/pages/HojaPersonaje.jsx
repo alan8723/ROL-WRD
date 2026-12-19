@@ -1,13 +1,17 @@
-import { usePersonaje } from '../hoocks/personaje';
+import { usePersonaje } from '../hoocks/usePersonaje';
 import { InfoBasica } from '../components/character/InfoBasica';
 import { TrasfondoYDotes } from '../components/character/TrasfondoYDotes';
 import { SelectorRasgos } from '../components/character/SelectorRasgos';
 import { EstadisticasCombate } from '../components/character/EstadisticasCombate';
 import { GridAtributos } from '../components/character/GridAtributos';
 import { EquipoEInventario } from '../components/character/EquipoEInventario';
+import { RetratoSelector } from '../components/character/RetratoSelector/RetratoSelector';
 import './HojaPersonaje.css';
 
+
+
 export function HojaPersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, onNotificar }) {
+
   const {
     personaje,
     puntosAtrDisponibles,
@@ -27,7 +31,7 @@ export function HojaPersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, o
     toggleRasgo,
     guardarPersonajeLocal,
     reiniciarHoja,
-  } = usePersonaje(hayCambiosSinGuardar, setHayCambiosSinGuardar, onNotificar);
+  } = usePersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, onNotificar });
 
 
   return (
@@ -50,6 +54,13 @@ export function HojaPersonaje({ hayCambiosSinGuardar, setHayCambiosSinGuardar, o
           </span>
         </div>
       </header>
+
+      <RetratoSelector
+        imagen={personaje.imagen}
+        nombre={personaje.nombre}
+        onActualizar={actualizarPersonaje}
+        onNotificar={onNotificar}
+      />
 
       <InfoBasica
         nombre={personaje.nombre}
