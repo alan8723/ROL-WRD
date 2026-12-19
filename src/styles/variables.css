@@ -1,0 +1,25 @@
+:root {
+  --color-pergamino-base: #d8c3a5;
+  --color-pergamino-transparente: rgba(245, 235, 218, 0.88);
+  --color-pergamino-suave: rgba(245, 235, 218, 0.72);
+  --color-tinta-oscura: #3e2723;
+  --color-madera-borde: #5a3a22;
+  --color-texto-claro: #f5ebda;
+  --color-campo-fondo: rgba(216, 195, 165, 0.3);
+
+  --color-vida-inicio: #7b241c;
+  --color-vida-fin: #c0392b;
+  --color-mana-inicio: #1b4f72;
+  --color-mana-fin: #2e86c1;
+  --color-enemigo-fondo: rgba(68, 28, 28, 0.14);
+  --color-enemigo-borde: #6e241d;
+  --color-critico: #1e8449;
+  --color-pifia: #7b241c;
+
+  --fuente-titulos: 'Cinzel', serif;
+  --fuente-textos: 'Crimson Text', serif;
+
+  --radio-base: 4px;
+  --sombra-panel: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --sombra-tarjeta: 0 2px 10px rgba(0, 0, 0, 0.16);
+}

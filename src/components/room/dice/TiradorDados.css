@@ -1,0 +1,155 @@
+.tirador-dados {
+  border: 2px solid var(--color-madera-borde);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tirador-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--color-madera-borde);
+  padding-bottom: 8px;
+}
+
+.controles-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dados-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.btn-tipo-dado {
+  padding: 7px 0;
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  font-size: 0.95rem;
+  color: var(--color-madera-borde);
+  background-color: rgba(245, 235, 218, 0.85);
+  border: 2px solid var(--color-madera-borde);
+  border-radius: var(--radio-base);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-tipo-dado.activo,
+.btn-tipo-dado:hover:not(:disabled) {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+.dados-campos-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dados-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.btn-lanzar-dados {
+  width: 100%;
+  font-size: 1rem;
+}
+
+.tirador-ultimo {
+  min-height: 104px;
+  padding: 12px;
+  border: 1px solid var(--color-madera-borde);
+  border-radius: var(--radio-base);
+  background-color: var(--color-campo-fondo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.tirador-ultimo.tirada-critica {
+  border-color: var(--color-critico);
+  background-color: rgba(39, 174, 96, 0.16);
+}
+
+.tirador-ultimo.tirada-pifia {
+  border-color: var(--color-pifia);
+  background-color: rgba(192, 57, 43, 0.16);
+}
+
+.ultimo-total {
+  font-family: var(--fuente-titulos);
+  font-size: 2.3rem;
+  font-weight: bold;
+  line-height: 1.05;
+}
+
+.ultimo-detalle,
+.ultimo-valores {
+  font-size: 0.95rem;
+}
+
+.ultimo-valores {
+  font-style: italic;
+}
+
+.etiqueta-especial {
+  font-family: var(--fuente-titulos);
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.tirada-critica .etiqueta-especial,
+.badge-critico {
+  color: var(--color-critico);
+}
+
+.tirada-pifia .etiqueta-especial,
+.badge-pifia {
+  color: var(--color-pifia);
+}
+
+.ultimo-vacio,
+.historial-vacio {
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.dados-animando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.dado-icono-giro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  animation: dadoSacudir 0.38s ease-in-out infinite;
+}
+
+@keyframes dadoSacudir {
+  0% { transform: rotate(-12deg) scale(1); }
+  50% { transform: rotate(12deg) scale(1.1); }
+  100% { transform: rotate(-12deg) scale(1); }
+}

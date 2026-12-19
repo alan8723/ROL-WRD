@@ -88,7 +88,7 @@ export function App() {
         {vistaActual === 'sala' && (
           <SalaJuego
             onNavegar={manejarNavegacion}
-            onAbrirPersonaje={abrirEditarPersonaje}
+            onNotificar={mostrarAviso}
           />
         )}
       </main>

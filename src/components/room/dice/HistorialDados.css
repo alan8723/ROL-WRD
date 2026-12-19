@@ -1,0 +1,62 @@
+.historial-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.historial-cabecera h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 0.98rem;
+}
+
+.historial-vacio {
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.historial-lista {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.historial-item {
+  padding: 6px 8px;
+  background-color: rgba(245, 235, 218, 0.72);
+  border: 1px solid rgba(90, 58, 34, 0.35);
+  border-radius: 3px;
+  font-size: 0.9rem;
+}
+
+.historial-item.item-critico {
+  border-left: 3px solid var(--color-critico);
+}
+
+.historial-item.item-pifia {
+  border-left: 3px solid var(--color-pifia);
+}
+
+.historial-item-top,
+.historial-item-desglose {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.historial-lanzador {
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+
+.historial-hora {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}

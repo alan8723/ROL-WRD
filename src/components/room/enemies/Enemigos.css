@@ -1,0 +1,181 @@
+.panel-enemigos {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-madera-borde);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-enemigos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-enemigos-header .sala-seccion-titulo {
+  margin-bottom: 0;
+}
+
+.form-enemigo {
+  border-color: var(--color-enemigo-borde);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-enemigo h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1rem;
+  color: var(--color-enemigo-borde);
+}
+
+.form-enemigo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.form-enemigo-nombre {
+  grid-column: span 4;
+}
+
+.form-enemigo-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-weight: bold;
+}
+
+.form-enemigo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bestiario-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bestiario-label {
+  font-family: var(--fuente-titulos);
+  font-size: 0.88rem;
+  font-weight: bold;
+}
+
+.bestiario-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bestiario-chip {
+  display: inline-flex;
+  border: 1px solid var(--color-enemigo-borde);
+  border-radius: var(--radio-base);
+  overflow: hidden;
+  background-color: var(--color-enemigo-fondo);
+}
+
+.bestiario-chip-add,
+.bestiario-chip-del {
+  border: none;
+  background: transparent;
+  color: var(--color-enemigo-borde);
+  font-family: var(--fuente-textos);
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.bestiario-chip-add:hover,
+.bestiario-chip-del:hover {
+  background-color: var(--color-enemigo-borde);
+  color: var(--color-texto-claro);
+}
+
+.bestiario-chip-del {
+  border-left: 1px solid rgba(110, 36, 29, 0.35);
+}
+
+.enemigos-vacio {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.enemigos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.tarjeta-enemigo {
+  background-color: var(--color-enemigo-fondo);
+  border: 2px solid var(--color-enemigo-borde);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.enemigo-derrotado {
+  opacity: 0.65;
+}
+
+.enemigo-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.enemigo-cabecera h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1.1rem;
+  color: var(--color-enemigo-borde);
+}
+
+.enemigo-stats {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.badge-derrotado {
+  padding: 2px 8px;
+  font-family: var(--fuente-titulos);
+  font-size: 0.72rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  border-radius: 999px;
+  background-color: var(--color-pifia);
+  color: var(--color-texto-claro);
+}
+
+.enemigo-recursos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.enemigo-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.enemigo-acciones .btn-ix {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .form-enemigo-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-enemigo-nombre {
+    grid-column: span 2;
+  }
+}

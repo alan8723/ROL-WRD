@@ -4,19 +4,6 @@
   box-sizing: border-box;
 }
 
-:root {
-  --color-pergamino-base: #d8c3a5;
-  --color-pergamino-transparente: rgba(245, 235, 218, 0.88);
-  --color-pergamino-suave: rgba(245, 235, 218, 0.72);
-  --color-tinta-oscura: #3e2723;
-  --color-madera-borde: #5a3a22;
-  --color-texto-claro: #f5ebda;
-  --color-campo-fondo: rgba(216, 195, 165, 0.3);
-
-  --fuente-titulos: 'Cinzel', serif;
-  --fuente-textos: 'Crimson Text', serif;
-}
-
 body {
   background-image: url('/fondo.png');
   background-size: cover;

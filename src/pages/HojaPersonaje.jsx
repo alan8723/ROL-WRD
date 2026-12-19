@@ -1,4 +1,4 @@
-import { usePersonaje } from '../hoocks/usePersonaje';
+import { usePersonaje } from '../hooks/usePersonaje';
 import { InfoBasica } from '../components/character/InfoBasica';
 import { TrasfondoYDotes } from '../components/character/TrasfondoYDotes';
 import { SelectorRasgos } from '../components/character/SelectorRasgos';
@@ -6,6 +6,7 @@ import { EstadisticasCombate } from '../components/character/EstadisticasCombate
 import { GridAtributos } from '../components/character/GridAtributos';
 import { EquipoEInventario } from '../components/character/EquipoEInventario';
 import { RetratoSelector } from '../components/character/RetratoSelector/RetratoSelector';
+import '../components/character/HojaControles.css';
 import './HojaPersonaje.css';
 
 
