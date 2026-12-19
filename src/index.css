@@ -1,0 +1,43 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --color-pergamino-base: #d8c3a5;
+  --color-pergamino-transparente: rgba(245, 235, 218, 0.88);
+  --color-pergamino-suave: rgba(245, 235, 218, 0.72);
+  --color-tinta-oscura: #3e2723;
+  --color-madera-borde: #5a3a22;
+  --color-texto-claro: #f5ebda;
+  --color-campo-fondo: rgba(216, 195, 165, 0.3);
+
+  --fuente-titulos: 'Cinzel', serif;
+  --fuente-textos: 'Crimson Text', serif;
+}
+
+body {
+  background-image: url('/fondo.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-color: var(--color-pergamino-base);
+  font-family: var(--fuente-textos);
+  color: var(--color-tinta-oscura);
+  min-height: 100vh;
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-contenido {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 30px 20px 50px;
+}

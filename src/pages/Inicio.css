@@ -1,0 +1,111 @@
+.contenedor-inicio {
+  max-width: 850px;
+  width: 100%;
+  text-align: center;
+  padding: 50px 40px;
+  background-color: var(--color-pergamino-suave);
+  border: 2px solid var(--color-madera-borde);
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  margin-top: 20px;
+}
+
+.contenedor-inicio h1 {
+  font-family: var(--fuente-titulos);
+  font-size: 3.4rem;
+  margin-bottom: 10px;
+  color: var(--color-tinta-oscura);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.subtitulo-inicio {
+  font-size: 1.5rem;
+  font-style: italic;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--color-madera-borde);
+  padding-bottom: 15px;
+}
+
+.descripcion-inicio p {
+  font-size: 1.3rem;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.pilares-juego {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 30px 0;
+  text-align: left;
+}
+
+.pilar-card {
+  background-color: rgba(245, 235, 218, 0.65);
+  border: 1px solid var(--color-madera-borde);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.pilar-card h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+  color: var(--color-tinta-oscura);
+}
+
+.pilar-card p {
+  font-size: 1.05rem;
+  line-height: 1.45;
+  margin-bottom: 0;
+}
+
+.botones-accion {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 35px;
+}
+
+.btn-inicio {
+  text-decoration: none;
+  padding: 12px 32px;
+  font-family: var(--fuente-titulos);
+  font-weight: bold;
+  font-size: 1.15rem;
+  border-radius: 4px;
+  transition: all 0.25s ease;
+  border: 2px solid var(--color-madera-borde);
+  cursor: pointer;
+}
+
+.btn-primario-ix {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+.btn-primario-ix:hover {
+  background-color: var(--color-tinta-oscura);
+  color: var(--color-texto-claro);
+}
+
+.btn-secundario-ix {
+  background-color: transparent;
+  color: var(--color-madera-borde);
+}
+
+.btn-secundario-ix:hover {
+  background-color: var(--color-madera-borde);
+  color: var(--color-texto-claro);
+}
+
+@media (max-width: 768px) {
+  .contenedor-inicio h1 {
+    font-size: 2.3rem;
+  }
+
+  .pilares-juego {
+    grid-template-columns: 1fr;
+  }
+}

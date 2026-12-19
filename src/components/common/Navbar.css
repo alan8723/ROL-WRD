@@ -1,0 +1,80 @@
+.navbar-ix {
+  width: 100%;
+  background-color: rgba(62, 39, 35, 0.95);
+  border-bottom: 3px solid var(--color-madera-borde);
+  padding: 12px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-marca {
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-texto-claro);
+  letter-spacing: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar-links {
+  list-style: none;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-texto-claro);
+  font-family: var(--fuente-titulos);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn:hover {
+  background-color: rgba(245, 235, 218, 0.12);
+  border-color: rgba(245, 235, 218, 0.35);
+}
+
+.nav-btn.activo {
+  background-color: var(--color-pergamino-base);
+  color: var(--color-tinta-oscura);
+  border-color: var(--color-madera-borde);
+}
+
+.badge-sin-guardar {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #e67e22;
+  display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .navbar-ix {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
