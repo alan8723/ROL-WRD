@@ -59,7 +59,6 @@ export function App() {
       <Navbar
         vistaActual={vistaActual}
         onNavegar={manejarNavegacion}
-        hayCambiosSinGuardar={hayCambiosSinGuardar}
       />
 
       <main className="app-contenido">

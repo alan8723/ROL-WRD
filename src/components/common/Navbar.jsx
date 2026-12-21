@@ -1,6 +1,6 @@
 import './Navbar.css';
 
-export function Navbar({ vistaActual, onNavegar, hayCambiosSinGuardar }) {
+export function Navbar({ vistaActual, onNavegar }) {
   return (
     <nav className="navbar-ix">
       <div className="navbar-marca" onClick={() => onNavegar('inicio')}>
@@ -15,21 +15,6 @@ export function Navbar({ vistaActual, onNavegar, hayCambiosSinGuardar }) {
             onClick={() => onNavegar('inicio')}
           >
             Inicio
-          </button>
-        </li>
-        <li>
-          <button
-            type="button"
-            className={`nav-btn ${vistaActual === 'personaje' ? 'activo' : ''}`}
-            onClick={() => onNavegar('personaje')}
-          >
-            Hoja de Personaje
-            {hayCambiosSinGuardar && (
-              <span
-                className="badge-sin-guardar"
-                title="Tienes cambios sin guardar en tu personaje"
-              />
-            )}
           </button>
         </li>
         <li>
