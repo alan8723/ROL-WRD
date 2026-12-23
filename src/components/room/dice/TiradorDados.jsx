@@ -5,7 +5,7 @@ import { HistorialDados } from './HistorialDados';
 import './TiradorDados.css';
 
 const MAX_HISTORIAL = 25;
-const DURACION_ANIMACION_MS = 400;
+const DURACION_ANIMACION_MS = 500;
 
 export function TiradorDados({ personajes = [] }) {
   const [caras, setCaras] = useState(20);
@@ -30,6 +30,8 @@ export function TiradorDados({ personajes = [] }) {
       const resultado = lanzarDados({ cantidad, caras, modificador, lanzador });
       setHistorial((prev) => [resultado, ...prev].slice(0, MAX_HISTORIAL));
       setTirando(false);
+      setCantidad(1);
+      setModificador(0);
     }, DURACION_ANIMACION_MS);
   };
 
