@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { datosRazas, datosClases } from '../data';
 import { obtenerPersonajes, eliminarPersonaje } from '../utils/storage';
 import './MisPersonajes.css';
 
-export function MisPersonajes({ onCrearNuevo, onEditarPersonaje, onNotificar }) {
+export function MisPersonajes({ onNotificar }) {
   const [personajes, setPersonajes] = useState(() => obtenerPersonajes());
 
   const manejarEliminar = (personaje) => {
@@ -26,25 +27,23 @@ export function MisPersonajes({ onCrearNuevo, onEditarPersonaje, onNotificar }) 
             Galería de héroes guardados en este dispositivo
           </p>
         </div>
-        <button
-          type="button"
+        <Link
+          to="/personaje/nuevo"
           className="btn-galeria btn-galeria-primario"
-          onClick={onCrearNuevo}
         >
           + Nuevo Personaje
-        </button>
+        </Link>
       </header>
 
       {personajes.length === 0 ? (
         <div className="galeria-vacia">
           <p>Todavía no has creado ningún personaje.</p>
-          <button
-            type="button"
+          <Link
+            to="/personaje/nuevo"
             className="btn-galeria btn-galeria-primario"
-            onClick={onCrearNuevo}
           >
             Crear mi primer personaje
-          </button>
+          </Link>
         </div>
       ) : (
         <div className="galeria-grid">
@@ -76,13 +75,12 @@ export function MisPersonajes({ onCrearNuevo, onEditarPersonaje, onNotificar }) 
                 </div>
 
                 <div className="tarjeta-acciones">
-                  <button
-                    type="button"
+                  <Link
+                    to={`/personaje/${p.id}/editar`}
                     className="btn-galeria btn-galeria-primario"
-                    onClick={() => onEditarPersonaje(p)}
                   >
                     Abrir Hoja
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     className="btn-galeria btn-galeria-peligro"

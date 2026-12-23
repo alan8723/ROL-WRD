@@ -38,6 +38,10 @@ export function usePersonaje({
     obtenerMinimosPersonaje(personaje, personajeInicial, modoJugador);
 
   useEffect(() => {
+    return () => setHayCambiosSinGuardar(false);
+  }, [setHayCambiosSinGuardar]);
+
+  useEffect(() => {
     const manejarAntesDeSalir = (evento) => {
       if (!hayCambiosSinGuardar) return;
       evento.preventDefault();

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { obtenerPersonajes } from '../utils/storage';
 import { cargarSesionSala, guardarSesionSala } from '../utils/salaStorage';
 import { TarjetaJugadorMesa } from '../components/room/TarjetaJugadorMesa';
@@ -33,7 +34,7 @@ function inicializarRecursos(personajes, guardados) {
   return resultado;
 }
 
-export function SalaJuego({ onNavegar, onNotificar }) {
+export function SalaJuego({ onNotificar }) {
   const [personajes] = useState(() => obtenerPersonajes());
   const [sesionInicial] = useState(() => cargarSesionSala());
   const [recursosJugadores, setRecursosJugadores] = useState(() =>
@@ -103,13 +104,9 @@ export function SalaJuego({ onNavegar, onNotificar }) {
             {personajes.length === 0 ? (
               <div className="sala-vacia">
                 <p>Aún no hay personajes guardados para añadir a la mesa.</p>
-                <button
-                  type="button"
-                  className="btn-ix btn-ix-primario"
-                  onClick={() => onNavegar?.('personaje')}
-                >
+                <Link to="/personaje/nuevo" className="btn-ix btn-ix-primario">
                   Crear Personaje
-                </button>
+                </Link>
               </div>
             ) : (
               <div className="sala-lista-personajes">

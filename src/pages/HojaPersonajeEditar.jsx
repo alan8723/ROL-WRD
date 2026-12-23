@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { obtenerPersonajePorId } from '../utils/storage';
 import { usePersonaje } from '../hooks/usePersonaje';
 import { ResumenCabecera } from '../components/character/readonly/ResumenCabecera';
 import { ResumenPasivas } from '../components/character/readonly/ResumenPasivas';
@@ -7,13 +10,13 @@ import '../components/character/HojaControles.css';
 import './HojaPersonaje.css';
 import './HojaPersonajeEditar.css';
 
-export function HojaPersonajeEditar({
+function EditorPersonaje({
   personajeInicial,
   hayCambiosSinGuardar,
   setHayCambiosSinGuardar,
   onNotificar,
-  onVolver,
 }) {
+  const navigate = useNavigate();
   const {
     personaje,
     atributosMinimos,
@@ -37,6 +40,17 @@ export function HojaPersonajeEditar({
     onNotificar,
   });
 
+  const volverAMisPersonajes = () => {
+    if (hayCambiosSinGuardar) {
+      const confirmar = window.confirm(
+        'Tienes cambios sin guardar en tu Hoja de Personaje. Si sales ahora podrías perderlos. ¿Deseas continuar?'
+      );
+      if (!confirmar) return;
+      setHayCambiosSinGuardar(false);
+    }
+    navigate('/personajes');
+  };
+
   return (
     <div className="hoja-personaje">
       <header className="header-hoja">
@@ -49,15 +63,13 @@ export function HojaPersonajeEditar({
           >
             Guardar Cambios
           </button>
-          {onVolver && (
-            <button
-              type="button"
-              className="btn-ix btn-ix-secundario"
-              onClick={onVolver}
-            >
-              Volver a Mis Personajes
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-ix btn-ix-secundario"
+            onClick={volverAMisPersonajes}
+          >
+            Volver a Mis Personajes
+          </button>
           <span className="estado-guardado">
             {hayCambiosSinGuardar ? '• Cambios sin guardar' : '✓ Todo guardado'}
           </span>
@@ -111,5 +123,35 @@ export function HojaPersonajeEditar({
         onActualizar={actualizarPersonaje}
       />
     </div>
+  );
+}
+
+export function HojaPersonajeEditar({
+  hayCambiosSinGuardar,
+  setHayCambiosSinGuardar,
+  onNotificar,
+}) {
+  const { id } = useParams();
+  const personajeInicial = id ? obtenerPersonajePorId(id) : null;
+  const noEncontrado = !personajeInicial;
+
+  useEffect(() => {
+    if (noEncontrado) {
+      onNotificar?.('No se encontró el personaje solicitado.', 'error');
+    }
+  }, [id, noEncontrado, onNotificar]);
+
+  if (noEncontrado) {
+    return <Navigate to="/personajes" replace />;
+  }
+
+  return (
+    <EditorPersonaje
+      key={personajeInicial.id}
+      personajeInicial={personajeInicial}
+      hayCambiosSinGuardar={hayCambiosSinGuardar}
+      setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+      onNotificar={onNotificar}
+    />
   );
 }

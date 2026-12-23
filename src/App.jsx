@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/common/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio';
@@ -6,100 +7,60 @@ import { HojaPersonaje } from './pages/HojaPersonaje';
 import { HojaPersonajeEditar } from './pages/HojaPersonajeEditar';
 import { MisPersonajes } from './pages/MisPersonajes';
 import { SalaJuego } from './pages/SalaJuego';
+import { NoEncontrada } from './pages/NoEncontrada';
 
 export function App() {
-  const [vistaActual, setVistaActual] = useState('inicio');
-  const [modoHoja, setModoHoja] = useState('crear');
-  const [personajeActivo, setPersonajeActivo] = useState(null);
   const [hayCambiosSinGuardar, setHayCambiosSinGuardar] = useState(false);
   const [toast, setToast] = useState({ mensaje: '', tipo: 'info' });
+  const toastTimerRef = useRef(null);
 
-  const mostrarAviso = (mensaje, tipo = 'info') => {
+  const mostrarAviso = useCallback((mensaje, tipo = 'info') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ mensaje, tipo });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast({ mensaje: '', tipo: 'info' });
     }, 3500);
-  };
-
-  const manejarNavegacion = (nuevaVista) => {
-    if (nuevaVista === vistaActual) return;
-
-    if (vistaActual === 'personaje' && hayCambiosSinGuardar) {
-      const confirmar = window.confirm(
-        'Tienes cambios sin guardar en tu Hoja de Personaje. Si sales ahora podrías perderlos. ¿Deseas continuar?'
-      );
-      if (!confirmar) return;
-      setHayCambiosSinGuardar(false);
-    }
-
-    if (nuevaVista === 'personaje') {
-      setModoHoja('crear');
-      setPersonajeActivo(null);
-    }
-
-    setVistaActual(nuevaVista);
-  };
-
-  const abrirNuevoPersonaje = () => {
-    setModoHoja('crear');
-    setPersonajeActivo(null);
-    setHayCambiosSinGuardar(false);
-    setVistaActual('personaje');
-  };
-
-  const abrirEditarPersonaje = (personaje) => {
-    setModoHoja('editar');
-    setPersonajeActivo(personaje);
-    setHayCambiosSinGuardar(false);
-    setVistaActual('personaje');
-  };
+  }, []);
 
   return (
     <div className="app-layout">
       <Navbar
-        vistaActual={vistaActual}
-        onNavegar={manejarNavegacion}
+        hayCambiosSinGuardar={hayCambiosSinGuardar}
+        onConfirmarSalida={() => setHayCambiosSinGuardar(false)}
       />
 
       <main className="app-contenido">
-        {vistaActual === 'inicio' && <Inicio onNavegar={manejarNavegacion} />}
-        {vistaActual === 'personaje' &&
-          (modoHoja === 'editar' && personajeActivo ? (
-            <HojaPersonajeEditar
-              key={personajeActivo.id}
-              personajeInicial={personajeActivo}
-              hayCambiosSinGuardar={hayCambiosSinGuardar}
-              setHayCambiosSinGuardar={setHayCambiosSinGuardar}
-              onNotificar={mostrarAviso}
-              onVolver={() => manejarNavegacion('mis-personajes')}
-            />
-          ) : (
-            <HojaPersonaje
-              key="nuevo"
-              modo="crear"
-              hayCambiosSinGuardar={hayCambiosSinGuardar}
-              setHayCambiosSinGuardar={setHayCambiosSinGuardar}
-              onNotificar={mostrarAviso}
-              onGuardadoExitoso={() => {
-                setPersonajeActivo(null);
-                setModoHoja('crear');
-                setVistaActual('mis-personajes');
-              }}
-            />
-          ))}
-        {vistaActual === 'mis-personajes' && (
-          <MisPersonajes
-            onCrearNuevo={abrirNuevoPersonaje}
-            onEditarPersonaje={abrirEditarPersonaje}
-            onNotificar={mostrarAviso}
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route
+            path="/personajes"
+            element={<MisPersonajes onNotificar={mostrarAviso} />}
           />
-        )}
-        {vistaActual === 'sala' && (
-          <SalaJuego
-            onNavegar={manejarNavegacion}
-            onNotificar={mostrarAviso}
+          <Route
+            path="/personaje/nuevo"
+            element={
+              <HojaPersonaje
+                modo="crear"
+                hayCambiosSinGuardar={hayCambiosSinGuardar}
+                setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+                onNotificar={mostrarAviso}
+              />
+            }
           />
-        )}
+          <Route
+            path="/personaje/:id/editar"
+            element={
+              <HojaPersonajeEditar
+                hayCambiosSinGuardar={hayCambiosSinGuardar}
+                setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+                onNotificar={mostrarAviso}
+              />
+            }
+          />
+          {/* Estructura lista para escalar a /sala/:codigo y envolver en rutas protegidas (Auth) */}
+          <Route path="/sala" element={<SalaJuego onNotificar={mostrarAviso} />} />
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
       </main>
 
       <ToastAviso
