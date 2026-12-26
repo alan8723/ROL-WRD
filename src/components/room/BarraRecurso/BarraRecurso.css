@@ -1,47 +1,65 @@
 .barra-recurso {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.barra-recurso-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.98rem;
-  font-weight: bold;
+  gap: 5px;
+  width: 100%;
 }
 
 .barra-recurso-etiqueta {
   font-family: var(--fuente-titulos);
-  font-size: 0.9rem;
-  letter-spacing: 0.03em;
-}
-
-.barra-recurso-valor {
-  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-tinta-oscura);
 }
 
 .barra-recurso-pista {
+  position: relative;
   width: 100%;
-  height: 14px;
-  background-color: rgba(62, 39, 35, 0.2);
+  height: 18px;
+  background-color: rgba(45, 30, 21, 0.34);
   border: 1px solid var(--color-madera-borde);
   border-radius: 3px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.barra-recurso--compacta .barra-recurso-pista {
+  height: 15px;
 }
 
 .barra-recurso-relleno {
-  height: 100%;
+  position: absolute;
+  inset: 0 auto 0 0;
   transition: width 0.2s ease;
 }
 
 .barra-recurso--vida .barra-recurso-relleno {
-  background: linear-gradient(90deg, #7b241c, #c0392b);
+  background: linear-gradient(90deg, var(--color-vida-inicio), var(--color-vida-fin));
 }
 
 .barra-recurso--mana .barra-recurso-relleno {
-  background: linear-gradient(90deg, #1b4f72, #2e86c1);
+  background: linear-gradient(90deg, var(--color-mana-inicio), var(--color-mana-fin));
+}
+
+.barra-recurso-texto {
+  position: relative;
+  z-index: 1;
+  font-family: var(--fuente-titulos);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fdf8ee;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.barra-recurso--compacta .barra-recurso-texto {
+  font-size: 0.66rem;
 }
 
 .barra-recurso-controles {
@@ -51,14 +69,14 @@
 }
 
 .btn-recurso {
-  padding: 4px 0;
+  padding: 5px 0;
   font-family: var(--fuente-titulos);
-  font-weight: bold;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 0.82rem;
   color: var(--color-tinta-oscura);
-  background-color: rgba(245, 235, 218, 0.85);
+  background-color: var(--color-pergamino-hoja);
   border: 1px solid var(--color-madera-borde);
-  border-radius: 3px;
+  border-radius: var(--radio-base);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }

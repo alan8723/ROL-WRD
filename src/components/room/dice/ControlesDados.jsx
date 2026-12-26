@@ -13,6 +13,7 @@ export function ControlesDados({
   onCambiarModificador,
   lanzador,
   onCambiarLanzador,
+  mostrarSelectorAutor = false,
   personajes = [],
   tirando,
   onLanzar,
@@ -68,22 +69,24 @@ export function ControlesDados({
         </label>
       </div>
 
-      <label className="dados-campo">
-        <span>Quién tira</span>
-        <select
-          className="input-ix"
-          value={lanzador}
-          disabled={tirando}
-          onChange={(e) => onCambiarLanzador(e.target.value)}
-        >
-          <option value="DM">DM</option>
-          {personajes.map((p) => (
-            <option key={p.id} value={p.nombre}>
-              {p.nombre}
-            </option>
-          ))}
-        </select>
-      </label>
+      {mostrarSelectorAutor && (
+        <label className="dados-campo">
+          <span>Quién tira</span>
+          <select
+            className="input-ix"
+            value={lanzador}
+            disabled={tirando}
+            onChange={(e) => onCambiarLanzador(e.target.value)}
+          >
+            <option value="DM">DM</option>
+            {personajes.map((p) => (
+              <option key={p.id} value={p.nombre}>
+                {p.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <button
         type="button"

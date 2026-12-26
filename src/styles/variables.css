@@ -18,6 +18,8 @@
   --color-enemigo-borde: #7a201b;
   --color-critico: #246a43;
   --color-pifia: #7a201b;
+  --color-dorado: #b8892a;
+  --color-dorado-suave: rgba(184, 137, 42, 0.16);
 
   --fuente-titulos: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --fuente-textos: 'Cormorant Garamond', Georgia, serif;

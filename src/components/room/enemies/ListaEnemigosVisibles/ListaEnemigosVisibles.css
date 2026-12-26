@@ -1,0 +1,26 @@
+.lista-enemigos-visibles {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-borde-fino);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lista-enemigos-visibles .sala-seccion-titulo {
+  margin-bottom: 0;
+}
+
+.enemigos-visibles-vacio {
+  font-style: italic;
+  color: var(--color-texto-muted);
+}
+
+.enemigos-visibles-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}

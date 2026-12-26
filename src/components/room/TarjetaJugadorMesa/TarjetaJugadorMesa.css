@@ -1,0 +1,128 @@
+.pj-mesa-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-width: 1px;
+  border-color: var(--color-madera-borde);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.pj-mesa-card--editable {
+  cursor: pointer;
+}
+
+.pj-mesa-card--editable:hover {
+  border-color: var(--color-vida-inicio);
+  box-shadow: 0 3px 10px rgba(45, 30, 21, 0.16);
+  transform: translateY(-1px);
+}
+
+.pj-mesa-card--editable:focus-visible {
+  outline: 2px solid var(--color-dorado);
+  outline-offset: 2px;
+}
+
+.pj-mesa-card--turno {
+  border-color: var(--color-dorado);
+  box-shadow: 0 0 0 2px var(--color-dorado-suave), 0 2px 10px rgba(122, 32, 27, 0.16);
+}
+
+.pj-mesa-card--caido {
+  opacity: 0.65;
+}
+
+.pj-retrato-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pj-retrato-circular {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--color-madera-borde);
+}
+
+.pj-badge-nivel {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--color-vida-inicio);
+  color: var(--color-texto-claro);
+  border: 2px solid var(--color-pergamino-hoja);
+  font-family: var(--fuente-titulos);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.pj-mesa-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pj-mesa-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pj-mesa-identidad {
+  min-width: 0;
+}
+
+.pj-mesa-identidad h3 {
+  font-family: var(--fuente-titulos);
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--color-tinta-oscura);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pj-mesa-meta {
+  font-size: 0.88rem;
+  color: var(--color-texto-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pj-mesa-chips {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pj-chip {
+  padding: 2px 6px;
+  font-family: var(--fuente-titulos);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-tinta-oscura);
+  background-color: var(--color-campo-fondo);
+  border: 1px solid var(--color-borde-fino);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pj-mesa-barras {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}

@@ -5,6 +5,9 @@ export function BarraRecurso({
   actual,
   maximo,
   tipo = 'vida',
+  compacta = false,
+  mostrarEtiqueta = false,
+  mostrarControles = false,
   onCambiar,
 }) {
   const maxSeguro = Math.max(0, Number(maximo) || 0);
@@ -17,13 +20,14 @@ export function BarraRecurso({
   };
 
   return (
-    <div className={`barra-recurso barra-recurso--${tipo}`}>
-      <div className="barra-recurso-cabecera">
+    <div
+      className={`barra-recurso barra-recurso--${tipo} ${
+        compacta ? 'barra-recurso--compacta' : ''
+      }`}
+    >
+      {mostrarEtiqueta && (
         <span className="barra-recurso-etiqueta">{etiqueta}</span>
-        <span className="barra-recurso-valor">
-          {actualSeguro} / {maxSeguro}
-        </span>
-      </div>
+      )}
 
       <div
         className="barra-recurso-pista"
@@ -37,46 +41,27 @@ export function BarraRecurso({
           className="barra-recurso-relleno"
           style={{ width: `${porcentaje}%` }}
         />
+        <span className="barra-recurso-texto">
+          {actualSeguro} / {maxSeguro}
+        </span>
       </div>
 
-      <div className="barra-recurso-controles">
-        <button
-          type="button"
-          className="btn-recurso"
-          onClick={() => ajustar(-5)}
-          disabled={actualSeguro <= 0}
-          aria-label={`Restar 5 de ${etiqueta}`}
-        >
-          -5
-        </button>
-        <button
-          type="button"
-          className="btn-recurso"
-          onClick={() => ajustar(-1)}
-          disabled={actualSeguro <= 0}
-          aria-label={`Restar 1 de ${etiqueta}`}
-        >
-          -1
-        </button>
-        <button
-          type="button"
-          className="btn-recurso"
-          onClick={() => ajustar(1)}
-          disabled={actualSeguro >= maxSeguro}
-          aria-label={`Sumar 1 de ${etiqueta}`}
-        >
-          +1
-        </button>
-        <button
-          type="button"
-          className="btn-recurso"
-          onClick={() => ajustar(5)}
-          disabled={actualSeguro >= maxSeguro}
-          aria-label={`Sumar 5 de ${etiqueta}`}
-        >
-          +5
-        </button>
-      </div>
+      {mostrarControles && (
+        <div className="barra-recurso-controles">
+          {[-5, -1, 1, 5].map((delta) => (
+            <button
+              key={delta}
+              type="button"
+              className="btn-recurso"
+              onClick={() => ajustar(delta)}
+              disabled={delta < 0 ? actualSeguro <= 0 : actualSeguro >= maxSeguro}
+              aria-label={`${delta < 0 ? 'Restar' : 'Sumar'} ${Math.abs(delta)} de ${etiqueta}`}
+            >
+              {delta > 0 ? `+${delta}` : delta}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
