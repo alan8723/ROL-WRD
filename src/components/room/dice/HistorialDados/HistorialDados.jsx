@@ -1,4 +1,4 @@
-import { formatearFormula } from '../../../utils/dados';
+import { formatearFormula } from '../../../../utils/dados';
 import './HistorialDados.css';
 
 function formatearDesglose(tirada) {

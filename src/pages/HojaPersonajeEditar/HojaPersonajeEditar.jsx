@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { obtenerPersonajePorId } from '../utils/storage';
-import { usePersonaje } from '../hooks/usePersonaje';
-import { ResumenCabecera } from '../components/character/readonly/ResumenCabecera';
-import { ResumenPasivas } from '../components/character/readonly/ResumenPasivas';
-import { GridAtributos } from '../components/character/GridAtributos';
-import { EquipoEInventario } from '../components/character/EquipoEInventario';
-import '../components/character/HojaControles.css';
-import './HojaPersonaje.css';
+import { obtenerPersonajePorId } from '../../utils/storage';
+import { usePersonaje } from '../../hooks/usePersonaje';
+import { ResumenCabecera } from '../../components/character/readonly/ResumenCabecera';
+import { ResumenPasivas } from '../../components/character/readonly/ResumenPasivas';
+import { GridAtributos } from '../../components/character/GridAtributos';
+import { EquipoEInventario } from '../../components/character/EquipoEInventario';
+import '../../components/character/HojaControles.css';
+import '../HojaPersonaje/HojaPersonaje.css';
 import './HojaPersonajeEditar.css';
 
 function EditorPersonaje({

@@ -50,11 +50,11 @@ export function Navbar({ hayCambiosSinGuardar, onConfirmarSalida }) {
         </li>
         <li>
           <NavLink
-            to="/sala"
+            to="/salas"
             className={claseLink}
             onClick={(e) => verificarSalida(e, '/sala')}
           >
-            Sala de Juego
+            Salas
           </NavLink>
         </li>
         {hayCambiosSinGuardar && (

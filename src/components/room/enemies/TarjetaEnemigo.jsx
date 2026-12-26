@@ -1,4 +1,4 @@
-import { BarraRecurso } from '../BarraRecurso';
+import { BarraRecurso } from '../BarraRecurso/BarraRecurso';
 
 export function TarjetaEnemigo({
   enemigo,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { datosRazas, datosClases } from '../data';
-import { obtenerPersonajes, eliminarPersonaje } from '../utils/storage';
+import { datosRazas, datosClases } from '../../data';
+import { obtenerPersonajes, eliminarPersonaje } from '../../utils/storage';
 import './MisPersonajes.css';
 
 export function MisPersonajes({ onNotificar }) {

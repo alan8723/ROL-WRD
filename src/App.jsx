@@ -2,11 +2,12 @@ import { useState, useRef, useCallback } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/common/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
-import { Inicio } from './pages/Inicio';
-import { HojaPersonaje } from './pages/HojaPersonaje';
-import { HojaPersonajeEditar } from './pages/HojaPersonajeEditar';
-import { MisPersonajes } from './pages/MisPersonajes';
-import { SalaJuego } from './pages/SalaJuego';
+import { Inicio } from './pages/Inicio/Inicio';
+import { Salas } from './pages/Salas/Salas';
+import { HojaPersonaje } from './pages/HojaPersonaje/HojaPersonaje';
+import { HojaPersonajeEditar } from './pages/HojaPersonajeEditar/HojaPersonajeEditar';
+import { MisPersonajes } from './pages/MisPersonajes/MisPersonajes';
+import { SalaJuego } from './pages/SalaJuego/SalaJuego';
 import { NoEncontrada } from './pages/NoEncontrada';
 
 export function App() {
@@ -57,8 +58,14 @@ export function App() {
               />
             }
           />
-          {/* Estructura lista para escalar a /sala/:codigo y envolver en rutas protegidas (Auth) */}
-          <Route path="/sala" element={<SalaJuego onNotificar={mostrarAviso} />} />
+          <Route
+            path="/salas"
+            element={<Salas onNotificar={mostrarAviso} />}
+          />
+          <Route
+            path="/sala/:codigo"
+            element={<SalaJuego onNotificar={mostrarAviso} />}
+          />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import './Inicio.css';
+import './Inicio/Inicio.css';
 
 export function NoEncontrada() {
   return (
