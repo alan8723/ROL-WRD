@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom';
 import './Inicio.css';
 
-export function Inicio({ onNavegar }) {
+export function Inicio() {
   return (
     <div className="contenedor-inicio">
       <header>
@@ -46,20 +47,12 @@ export function Inicio({ onNavegar }) {
         </section>
 
         <div className="botones-accion">
-          <button
-            type="button"
-            className="btn-inicio btn-primario-ix"
-            onClick={() => onNavegar('personaje')}
-          >
+          <Link to="/personaje/nuevo" className="btn-inicio btn-primario-ix">
             Crear Personaje
-          </button>
-          <button
-            type="button"
-            className="btn-inicio btn-secundario-ix"
-            onClick={() => onNavegar('sala')}
-          >
+          </Link>
+          <Link to="/sala" className="btn-inicio btn-secundario-ix">
             Ir a la Sala de Juego
-          </button>
+          </Link>
         </div>
       </main>
     </div>

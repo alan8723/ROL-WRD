@@ -1,5 +1,5 @@
 import { datosRazas, datosClases } from '../../data';
-import { BarraRecurso } from './BarraRecurso';
+import { BarraRecurso } from './BarraRecurso/BarraRecurso';
 
 export function TarjetaJugadorMesa({
   personaje,

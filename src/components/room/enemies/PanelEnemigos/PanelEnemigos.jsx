@@ -4,9 +4,9 @@ import {
   guardarPlantillaBestiario,
   eliminarPlantillaBestiario,
   crearInstanciaEnemigo,
-} from '../../../utils/bestiarioStorage';
-import { FormEnemigoGenerico } from './FormEnemigoGenerico';
-import { TarjetaEnemigo } from './TarjetaEnemigo';
+} from '../../../../utils/bestiarioStorage';
+import { FormEnemigoGenerico } from '../FormEnemigoGenerico';
+import { TarjetaEnemigo } from '../TarjetaEnemigo';
 import './Enemigos.css';
 
 export function PanelEnemigos({

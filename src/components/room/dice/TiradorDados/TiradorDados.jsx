@@ -1,17 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
-import { lanzarDados, formatearFormula } from '../../../utils/dados';
-import { ControlesDados } from './ControlesDados';
-import { HistorialDados } from './HistorialDados';
+import { lanzarDados, formatearFormula } from '../../../../utils/dados';
+import { ControlesDados } from '../ControlesDados';
+import { HistorialDados } from '../HistorialDados/HistorialDados';
 import './TiradorDados.css';
 
 const MAX_HISTORIAL = 25;
-const DURACION_ANIMACION_MS = 400;
+const DURACION_ANIMACION_MS = 500;
 
-export function TiradorDados({ personajes = [] }) {
+export function TiradorDados({ esDM = true, nombreJugador = 'Aventurero', personajes = [] }) {
   const [caras, setCaras] = useState(20);
   const [cantidad, setCantidad] = useState(1);
   const [modificador, setModificador] = useState(0);
-  const [lanzador, setLanzador] = useState('DM');
+  const [lanzador, setLanzador] = useState(esDM ? 'DM' : nombreJugador);
   const [tirando, setTirando] = useState(false);
   const [historial, setHistorial] = useState([]);
   const timerRef = useRef(null);
@@ -27,9 +27,12 @@ export function TiradorDados({ personajes = [] }) {
     setTirando(true);
 
     timerRef.current = setTimeout(() => {
-      const resultado = lanzarDados({ cantidad, caras, modificador, lanzador });
+      const autor = esDM ? lanzador : nombreJugador;
+      const resultado = lanzarDados({ cantidad, caras, modificador, lanzador: autor });
       setHistorial((prev) => [resultado, ...prev].slice(0, MAX_HISTORIAL));
       setTirando(false);
+      setCantidad(1);
+      setModificador(0);
     }, DURACION_ANIMACION_MS);
   };
 
@@ -55,6 +58,7 @@ export function TiradorDados({ personajes = [] }) {
         onCambiarModificador={setModificador}
         lanzador={lanzador}
         onCambiarLanzador={setLanzador}
+        esDM={esDM}
         personajes={personajes}
         tirando={tirando}
         onLanzar={ejecutarTirada}

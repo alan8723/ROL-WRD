@@ -1,12 +1,13 @@
-import { usePersonaje } from '../hooks/usePersonaje';
-import { InfoBasica } from '../components/character/InfoBasica';
-import { TrasfondoYDotes } from '../components/character/TrasfondoYDotes';
-import { SelectorRasgos } from '../components/character/SelectorRasgos';
-import { EstadisticasCombate } from '../components/character/EstadisticasCombate';
-import { GridAtributos } from '../components/character/GridAtributos';
-import { EquipoEInventario } from '../components/character/EquipoEInventario';
-import { RetratoSelector } from '../components/character/RetratoSelector/RetratoSelector';
-import '../components/character/HojaControles.css';
+import { useNavigate } from 'react-router-dom';
+import { usePersonaje } from '../../hooks/usePersonaje';
+import { InfoBasica } from '../../components/character/InfoBasica';
+import { TrasfondoYDotes } from '../../components/character/TrasfondoYDotes';
+import { SelectorRasgos } from '../../components/character/SelectorRasgos';
+import { EstadisticasCombate } from '../../components/character/EstadisticasCombate';
+import { GridAtributos } from '../../components/character/GridAtributos';
+import { EquipoEInventario } from '../../components/character/EquipoEInventario';
+import { RetratoSelector } from '../../components/character/RetratoSelector/RetratoSelector';
+import '../../components/character/HojaControles.css';
 import './HojaPersonaje.css';
 
 
@@ -17,8 +18,8 @@ export function HojaPersonaje({
   hayCambiosSinGuardar,
   setHayCambiosSinGuardar,
   onNotificar,
-  onGuardadoExitoso,
 }) {
+  const navigate = useNavigate();
 
   const {
     personaje,
@@ -45,7 +46,7 @@ export function HojaPersonaje({
     hayCambiosSinGuardar,
     setHayCambiosSinGuardar,
     onNotificar,
-    onGuardadoExitoso,
+    onGuardadoExitoso: () => navigate('/personajes'),
   });
 
 

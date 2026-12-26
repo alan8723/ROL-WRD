@@ -5,14 +5,16 @@
 }
 
 body {
-  background-image: url('/fondo.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
+  background:
+    radial-gradient(circle at top, rgba(251, 246, 234, 0.72) 0%, rgba(239, 227, 200, 0.92) 65%, rgba(203, 183, 150, 0.98) 100%);
   background-color: var(--color-pergamino-base);
+  background-image: url('../public/Fondo.jpeg');
+  background-size: cover;
+  background-repeat: no-repeat;
   font-family: var(--fuente-textos);
   color: var(--color-tinta-oscura);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
 .app-layout {
@@ -22,9 +24,11 @@ body {
 }
 
 .app-contenido {
-  flex: 1;
-  display: flex;
+  display: grid;
   justify-content: center;
-  align-items: flex-start;
-  padding: 30px 20px 50px;
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
 }

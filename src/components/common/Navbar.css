@@ -22,6 +22,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
 }
 
 .navbar-links {
@@ -45,6 +46,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  text-decoration: none;
 }
 
 .nav-btn:hover {
@@ -56,6 +58,16 @@
   background-color: var(--color-pergamino-base);
   color: var(--color-tinta-oscura);
   border-color: var(--color-madera-borde);
+}
+
+.nav-estado-guardado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--color-texto-claro);
+  opacity: 0.9;
 }
 
 .badge-sin-guardar {
