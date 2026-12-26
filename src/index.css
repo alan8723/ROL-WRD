@@ -24,7 +24,7 @@ body {
 }
 
 .app-contenido {
-  display: grid;
+  display: flex;
   justify-content: center;
   flex: 1;
   width: 100%;

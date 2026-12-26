@@ -1,0 +1,80 @@
+.sala-juego {
+  max-width: 1220px;
+  width: 100%;
+}
+
+.sala-badge-rol {
+  display: inline-block;
+  font-family: var(--fuente-titulos);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-vida-inicio);
+  margin-bottom: 4px;
+}
+
+.sala-header h1 {
+  font-family: var(--fuente-titulos);
+  font-size: 2rem;
+  color: var(--color-tinta-oscura);
+}
+
+.sala-subtitulo {
+  font-style: italic;
+  font-size: 1.02rem;
+  color: var(--color-texto-muted);
+  margin-top: 2px;
+}
+
+.sala-header-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sala-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.sala-columna-principal {
+  min-width: 0;
+}
+
+.sala-seccion-titulo {
+  font-family: var(--fuente-titulos);
+  font-size: 1.15rem;
+  color: var(--color-tinta-oscura);
+  margin-bottom: 12px;
+}
+
+.sala-vacia {
+  padding: 36px 20px;
+  text-align: center;
+  background-color: var(--color-pergamino-transparente);
+  border: 1px dashed var(--color-madera-borde);
+  border-radius: var(--radio-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.1rem;
+}
+
+.sala-lista-personajes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .sala-juego {
+    padding: 20px;
+  }
+
+  .sala-layout {
+    grid-template-columns: 1fr;
+  }
+}

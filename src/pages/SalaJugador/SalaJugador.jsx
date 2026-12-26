@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { Link, useParams, useLocation } from 'react-router-dom';
+import { obtenerPersonajes } from '../../utils/storage';
+import { obtenerSalaPorCodigo } from '../../utils/salaStorage';
+import {
+  obtenerMaximosPersonaje,
+  construirObjetivoEdicion,
+} from '../../utils/salaRecursos';
+import { useSesionJugador } from '../../hooks/useSesionJugador';
+import { TarjetaJugadorMesa } from '../../components/room/TarjetaJugadorMesa/TarjetaJugadorMesa';
+import { DrawerRecursos } from '../../components/room/DrawerRecursos/DrawerRecursos';
+import { TiradorDados } from '../../components/room/dice/TiradorDados/TiradorDados';
+import { ListaEnemigosVisibles } from '../../components/room/enemies/ListaEnemigosVisibles/ListaEnemigosVisibles';
+import { PanelTurnos } from '../../components/room/turns/PanelTurnos/PanelTurnos';
+import './SalaJugador.css';
+
+export function SalaJugador() {
+  const { codigo } = useParams();
+  const location = useLocation();
+  const sala = obtenerSalaPorCodigo(codigo);
+  const personajeId = location.state?.personajeId || null;
+
+  const [personaje] = useState(
+    () => obtenerPersonajes().find((p) => p.id === personajeId) || null
+  );
+
+  const {
+    recursosJugadores,
+    enemigosVisibles,
+    combateVisible,
+    ajustarRecursoPropio,
+    restaurarPropio,
+  } = useSesionJugador({ codigo, personaje });
+
+  const [editandoPropio, setEditandoPropio] = useState(false);
+
+  const objetivoEdicion =
+    editandoPropio && personaje
+      ? construirObjetivoEdicion({
+          seleccion: { tipo: 'jugador', id: personaje.id },
+          personajesMesa: [personaje],
+          recursosJugadores,
+          enemigosActivos: [],
+        })
+      : null;
+
+  const maxPersonaje = personaje ? obtenerMaximosPersonaje(personaje) : null;
+
+  return (
+    <div className="panel-ix sala-juego sala-jugador">
+      <header className="cabecera-ix sala-header">
+        <div>
+          <span className="sala-badge-rol sala-badge-jugador">
+            JUGADOR · {codigo?.toUpperCase()}
+          </span>
+          <h1>{sala?.nombre || 'SALA DE JUEGO'}</h1>
+          <p className="sala-subtitulo">
+            Mesa Virtual — Estado de tu aventurero, enemigos revelados y tiradas
+          </p>
+        </div>
+
+        <div className="sala-header-acciones">
+          <Link to="/salas" className="btn-ix btn-ix-secundario">
+            Volver a Salas
+          </Link>
+        </div>
+      </header>
+
+      <PanelTurnos
+        estadoCombate={combateVisible}
+        personajes={personaje ? [personaje] : []}
+        enemigos={enemigosVisibles}
+        soloLectura
+      />
+
+      <div className="sala-layout">
+        <div className="sala-columna-principal">
+          <section className="sala-panel-grupo">
+            <h2 className="sala-seccion-titulo">Tu Aventurero</h2>
+
+            {!personaje ? (
+              <div className="sala-vacia">
+                <p>No hay un personaje seleccionado para esta mesa.</p>
+                <Link to="/salas" className="btn-ix btn-ix-primario">
+                  Ir a Salas
+                </Link>
+              </div>
+            ) : (
+              <div className="sala-lista-personajes">
+                <TarjetaJugadorMesa
+                  personaje={personaje}
+                  actual={recursosJugadores[personaje.id] || maxPersonaje}
+                  maximos={maxPersonaje}
+                  esTurnoActivo={combateVisible.turnoActivoId === `pj-${personaje.id}`}
+                  onSeleccionar={() => setEditandoPropio(true)}
+                />
+              </div>
+            )}
+          </section>
+
+          <ListaEnemigosVisibles
+            enemigos={enemigosVisibles}
+            turnoActivoId={combateVisible.turnoActivoId}
+          />
+        </div>
+
+        <aside className="sala-panel-dados">
+          <TiradorDados autorFijo={personaje?.nombre || 'Aventurero'} />
+        </aside>
+      </div>
+
+      <DrawerRecursos
+        objetivo={objetivoEdicion}
+        onAjustarRecurso={ajustarRecursoPropio}
+        onRestaurar={restaurarPropio}
+        onCerrar={() => setEditandoPropio(false)}
+      />
+    </div>
+  );
+}

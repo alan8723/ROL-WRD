@@ -21,8 +21,8 @@ export function Salas({ onNotificar }) {
     const nueva = crearSala({ nombre });
     setSalas(obtenerSalas());
     onNotificar?.(`Sala "${nueva.nombre}" creada (${nueva.codigo}).`, 'exito');
-    navigate(`/sala/${nueva.codigo}`, {
-      state: { rol: 'dm', salaNombre: nueva.nombre },
+    navigate(`/sala/${nueva.codigo}/dm`, {
+      state: { salaNombre: nueva.nombre },
     });
   };
 
@@ -32,8 +32,8 @@ export function Salas({ onNotificar }) {
       onNotificar?.(resultado.error, 'error');
       return;
     }
-    navigate(`/sala/${resultado.sala.codigo}`, {
-      state: { rol: 'jugador', personajeId, salaNombre: resultado.sala.nombre },
+    navigate(`/sala/${resultado.sala.codigo}/jugador`, {
+      state: { personajeId, salaNombre: resultado.sala.nombre },
     });
   };
 
@@ -75,8 +75,8 @@ export function Salas({ onNotificar }) {
                 key={sala.id}
                 sala={sala}
                 onEntrarDM={(s) =>
-                  navigate(`/sala/${s.codigo}`, {
-                    state: { rol: 'dm', salaNombre: s.nombre },
+                  navigate(`/sala/${s.codigo}/dm`, {
+                    state: { salaNombre: s.nombre },
                   })
                 }
                 onEliminar={manejarEliminar}

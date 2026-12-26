@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { Navbar } from './components/common/Navbar';
+import { Navbar } from './components/common/Navbar/Navbar';
 import { ToastAviso } from './components/common/ToastAviso/ToastAviso';
 import { Inicio } from './pages/Inicio/Inicio';
 import { Salas } from './pages/Salas/Salas';
 import { HojaPersonaje } from './pages/HojaPersonaje/HojaPersonaje';
 import { HojaPersonajeEditar } from './pages/HojaPersonajeEditar/HojaPersonajeEditar';
 import { MisPersonajes } from './pages/MisPersonajes/MisPersonajes';
-import { SalaJuego } from './pages/SalaJuego/SalaJuego';
+import { SalaDM } from './pages/SalaDM/SalaDM';
+import { SalaJugador } from './pages/SalaJugador/SalaJugador';
 import { NoEncontrada } from './pages/NoEncontrada';
 
 export function App() {
@@ -63,8 +64,12 @@ export function App() {
             element={<Salas onNotificar={mostrarAviso} />}
           />
           <Route
-            path="/sala/:codigo"
-            element={<SalaJuego onNotificar={mostrarAviso} />}
+            path="/sala/:codigo/dm"
+            element={<SalaDM onNotificar={mostrarAviso} />}
+          />
+          <Route
+            path="/sala/:codigo/jugador"
+            element={<SalaJugador />}
           />
           <Route path="*" element={<NoEncontrada />} />
         </Routes>

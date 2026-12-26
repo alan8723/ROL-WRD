@@ -53,5 +53,6 @@ export function crearInstanciaEnemigo(plantilla, enemigosActuales = []) {
     manaActual: manaMax,
     ca: Math.max(0, Number(plantilla.ca) || 0),
     movimiento: (plantilla.movimiento || '30m').trim(),
+    visibleParaJugadores: Boolean(plantilla.visibleParaJugadores),
   };
 }

@@ -1,3 +1,5 @@
+import { ESTADO_COMBATE_INICIAL, normalizarEstadoCombate } from './combate';
+
 const SALAS_KEY = 'sistema_ix_salas';
 const SALA_SESION_KEY = 'sistema_ix_sala_sesion';
 
@@ -44,6 +46,7 @@ export function crearSala({ nombre, dmId = 'local-dm' }) {
     participantes: [],
     enemigosActivos: [],
     tiradas: [],
+    estadoCombate: { ...ESTADO_COMBATE_INICIAL, orden: [] },
   };
 
   const actualizadas = [nuevaSala, ...salas];
@@ -88,27 +91,60 @@ export function eliminarSala(id) {
 export function cargarSesionSala(codigo = 'default') {
   try {
     const raw = localStorage.getItem(`${SALA_SESION_KEY}_${codigo}`);
-    if (!raw) return { recursosJugadores: {}, enemigosActivos: [] };
+    if (!raw) {
+      return {
+        recursosJugadores: {},
+        enemigosActivos: [],
+        estadoCombate: { ...ESTADO_COMBATE_INICIAL, orden: [] },
+      };
+    }
     const parsed = JSON.parse(raw);
     return {
       recursosJugadores: parsed.recursosJugadores || {},
       enemigosActivos: Array.isArray(parsed.enemigosActivos)
-        ? parsed.enemigosActivos
+        ? parsed.enemigosActivos.map((e) => ({
+            ...e,
+            visibleParaJugadores: Boolean(e.visibleParaJugadores),
+          }))
         : [],
+      estadoCombate: normalizarEstadoCombate(parsed.estadoCombate),
     };
   } catch (error) {
     console.error('Error al cargar sesión de la sala:', error);
-    return { recursosJugadores: {}, enemigosActivos: [] };
+    return {
+      recursosJugadores: {},
+      enemigosActivos: [],
+      estadoCombate: { ...ESTADO_COMBATE_INICIAL, orden: [] },
+    };
   }
 }
 
-export function guardarSesionSala(codigo, { recursosJugadores, enemigosActivos }) {
+export function guardarSesionSala(
+  codigo,
+  { recursosJugadores, enemigosActivos, estadoCombate }
+) {
   try {
     localStorage.setItem(
       `${SALA_SESION_KEY}_${codigo}`,
-      JSON.stringify({ recursosJugadores, enemigosActivos })
+      JSON.stringify({
+        recursosJugadores,
+        enemigosActivos,
+        estadoCombate: normalizarEstadoCombate(estadoCombate),
+      })
     );
   } catch (error) {
     console.error('Error al guardar sesión de la sala:', error);
   }
+}
+
+export function guardarRecursosJugadorSala(codigo, personajeId, recursos) {
+  if (!personajeId) return;
+  const sesion = cargarSesionSala(codigo);
+  guardarSesionSala(codigo, {
+    ...sesion,
+    recursosJugadores: {
+      ...sesion.recursosJugadores,
+      [personajeId]: recursos,
+    },
+  });
 }
