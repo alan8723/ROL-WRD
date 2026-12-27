@@ -121,14 +121,23 @@
   color: var(--color-texto-muted);
 }
 
-.enemigos-lista-scroll {
+.enemigos-lista-scroll,
+.enemigos-visibles-scroll {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 320px;
+  max-height: 420px;
+  min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  scrollbar-gutter: stable;
+  padding-right: 6px;
 }
+
+.enemigos-lista-scroll > *,
+.enemigos-visibles-scroll > * {
+  flex-shrink: 0;
+}
+
 
 @media (max-width: 640px) {
   .form-enemigo-grid {
