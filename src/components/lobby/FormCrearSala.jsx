@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-export function FormCrearSala({ onCrear }) {
+export function FormCrearSala({ onCrear, deshabilitado = false }) {
   const [nombre, setNombre] = useState('');
 
-  const manejarSubmit = (e) => {
+  const manejarSubmit = async (e) => {
     e.preventDefault();
-    if (!nombre.trim()) return;
-    onCrear(nombre.trim());
-    setNombre('');
+    if (!nombre.trim() || deshabilitado) return;
+    const exito = await onCrear(nombre.trim());
+    if (exito !== false) setNombre('');
   };
 
   return (
@@ -23,10 +23,15 @@ export function FormCrearSala({ onCrear }) {
           placeholder="Ej: Expedición a las Ruinas"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
+          disabled={deshabilitado}
           required
         />
-        <button type="submit" className="btn-ix btn-ix-primario">
-          Crear Sala
+        <button
+          type="submit"
+          className="btn-ix btn-ix-primario"
+          disabled={deshabilitado}
+        >
+          {deshabilitado ? 'Creando...' : 'Crear Sala'}
         </button>
       </div>
     </form>

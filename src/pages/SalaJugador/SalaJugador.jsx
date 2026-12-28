@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
-import { obtenerPersonajes } from '../../utils/storage';
-import { obtenerSalaPorCodigo } from '../../utils/salaStorage';
+import { useAuth } from '../../context/AuthContext';
 import {
   obtenerMaximosPersonaje,
   construirObjetivoEdicion,
@@ -14,25 +13,51 @@ import { ListaEnemigosVisibles } from '../../components/room/enemies/ListaEnemig
 import { PanelTurnos } from '../../components/room/turns/PanelTurnos/PanelTurnos';
 import './SalaJugador.css';
 
-export function SalaJugador() {
+export function SalaJugador({ onNotificar }) {
   const { codigo } = useParams();
   const location = useLocation();
-  const sala = obtenerSalaPorCodigo(codigo);
-  const personajeId = location.state?.personajeId || null;
-
-  const [personaje] = useState(
-    () => obtenerPersonajes().find((p) => p.id === personajeId) || null
-  );
+  const { usuario } = useAuth();
+  const personajeIdInicial = location.state?.personajeId || null;
 
   const {
+    sala,
+    cargando,
+    error,
+    personaje,
     recursosJugadores,
     enemigosVisibles,
     combateVisible,
+    tiradas,
     ajustarRecursoPropio,
     restaurarPropio,
-  } = useSesionJugador({ codigo, personaje });
+    registrarTirada,
+  } = useSesionJugador({
+    codigo,
+    userId: usuario?.id,
+    personajeIdInicial,
+    onNotificar,
+  });
 
   const [editandoPropio, setEditandoPropio] = useState(false);
+
+  if (cargando) {
+    return (
+      <div className="panel-ix sala-juego sala-jugador">
+        <p className="sala-subtitulo">Cargando sala...</p>
+      </div>
+    );
+  }
+
+  if (error || !sala) {
+    return (
+      <div className="panel-ix sala-juego sala-jugador">
+        <p className="sala-subtitulo">{error || 'Sala no encontrada.'}</p>
+        <Link to="/salas" className="btn-ix btn-ix-primario" style={{ marginTop: 12 }}>
+          Volver a Salas
+        </Link>
+      </div>
+    );
+  }
 
   const objetivoEdicion =
     editandoPropio && personaje
@@ -51,9 +76,9 @@ export function SalaJugador() {
       <header className="cabecera-ix sala-header">
         <div>
           <span className="sala-badge-rol sala-badge-jugador">
-            JUGADOR · {codigo?.toUpperCase()}
+            JUGADOR · {sala.codigo}
           </span>
-          <h1>{sala?.nombre || 'SALA DE JUEGO'}</h1>
+          <h1>{sala.nombre}</h1>
           <p className="sala-subtitulo">
             Mesa Virtual — Estado de tu aventurero, enemigos revelados y tiradas
           </p>
@@ -80,7 +105,7 @@ export function SalaJugador() {
 
             {!personaje ? (
               <div className="sala-vacia">
-                <p>No hay un personaje seleccionado para esta mesa.</p>
+                <p>No estás sentado con un personaje en esta mesa.</p>
                 <Link to="/salas" className="btn-ix btn-ix-primario">
                   Ir a Salas
                 </Link>
@@ -105,7 +130,11 @@ export function SalaJugador() {
         </div>
 
         <aside className="sala-panel-dados">
-          <TiradorDados autorFijo={personaje?.nombre || 'Aventurero'} />
+          <TiradorDados
+            autorFijo={personaje?.nombre || 'Aventurero'}
+            historial={tiradas}
+            onRegistrarTirada={registrarTirada}
+          />
         </aside>
       </div>
 

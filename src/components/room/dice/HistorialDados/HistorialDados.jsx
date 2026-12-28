@@ -15,7 +15,7 @@ export function HistorialDados({ historial, onLimpiar }) {
     <div className="tirador-historial">
       <div className="historial-cabecera">
         <h3>Últimas tiradas ({historial.length})</h3>
-        {historial.length > 0 && (
+        {historial.length > 0 && onLimpiar && (
           <button
             type="button"
             className="btn-ix btn-ix-secundario btn-ix-sm"
