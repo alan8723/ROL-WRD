@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { obtenerPersonajes } from '../../utils/storage';
-import { obtenerSalaPorCodigo } from '../../utils/salaStorage';
+import { useAuth } from '../../context/AuthContext';
 import {
   obtenerMaximosPersonaje,
   construirObjetivoEdicion,
@@ -17,24 +16,49 @@ import './SalaDM.css';
 
 export function SalaDM({ onNotificar }) {
   const { codigo } = useParams();
-  const sala = obtenerSalaPorCodigo(codigo);
-  const [personajes] = useState(() => obtenerPersonajes());
+  const { usuario } = useAuth();
 
   const {
+    sala,
+    cargando,
+    error,
+    personajes,
     recursosJugadores,
     enemigosActivos,
-    setEnemigosActivos,
+    tiradas,
     estadoCombate,
     setEstadoCombate,
     ajustarRecurso,
     restaurarObjetivo,
     restaurarTodos,
+    agregarEnemigo,
     alternarVisibilidadEnemigo,
-    quitarEnemigoDeTurnos,
-  } = useSesionDM({ codigo, personajes });
+    eliminarEnemigo,
+    registrarTirada,
+    limpiarTiradas,
+  } = useSesionDM({ codigo, userId: usuario?.id, onNotificar });
 
   const [seleccionEdicion, setSeleccionEdicion] = useState(null);
   const [personajeResumen, setPersonajeResumen] = useState(null);
+
+  if (cargando) {
+    return (
+      <div className="panel-ix sala-juego sala-dm">
+        <p className="sala-subtitulo">Cargando sala...</p>
+      </div>
+    );
+  }
+
+  if (error || !sala) {
+    return (
+      <div className="panel-ix sala-juego sala-dm">
+        <p className="sala-subtitulo">{error || 'Sala no encontrada.'}</p>
+        <Link to="/salas" className="btn-ix btn-ix-primario" style={{ marginTop: 12 }}>
+          Volver a Salas
+        </Link>
+      </div>
+    );
+  }
 
   const turnoActivoId =
     estadoCombate.orden[estadoCombate.indice_activo]?.id || null;
@@ -56,9 +80,9 @@ export function SalaDM({ onNotificar }) {
       <header className="cabecera-ix sala-header">
         <div>
           <span className="sala-badge-rol sala-badge-dm">
-            DIRECTOR DE JUEGO · {codigo?.toUpperCase()}
+            DIRECTOR DE JUEGO · {sala.codigo}
           </span>
-          <h1>{sala?.nombre || 'SALA DE JUEGO'}</h1>
+          <h1>{sala.nombre}</h1>
           <p className="sala-subtitulo">
             Mesa Virtual — Turnos, enemigos, visibilidad y tiradas en vivo
           </p>
@@ -96,10 +120,7 @@ export function SalaDM({ onNotificar }) {
 
             {personajes.length === 0 ? (
               <div className="sala-vacia">
-                <p>Aún no hay personajes creados en este navegador.</p>
-                <Link to="/personaje/nuevo" className="btn-ix btn-ix-primario">
-                  Crear Personaje
-                </Link>
+                <p>Ningún aventurero se ha unido todavía con el código {sala.codigo}.</p>
               </div>
             ) : (
               <div className="sala-lista-personajes">
@@ -125,18 +146,24 @@ export function SalaDM({ onNotificar }) {
           <PanelEnemigos
             enemigos={enemigosActivos}
             turnoActivoId={turnoActivoId}
-            onCambiarEnemigos={setEnemigosActivos}
+            onAgregarEnemigo={agregarEnemigo}
             onSeleccionarEnemigo={(enm) =>
               setSeleccionEdicion({ tipo: 'enemigo', id: enm.id })
             }
             onAlternarVisibilidad={alternarVisibilidadEnemigo}
-            onEnemigoEliminado={quitarEnemigoDeTurnos}
+            onEliminarEnemigo={eliminarEnemigo}
             onNotificar={onNotificar}
           />
         </div>
 
         <aside className="sala-panel-dados">
-          <TiradorDados mostrarSelectorAutor personajes={personajes} />
+          <TiradorDados
+            mostrarSelectorAutor
+            personajes={personajes}
+            historial={tiradas}
+            onRegistrarTirada={registrarTirada}
+            onLimpiarHistorial={limpiarTiradas}
+          />
         </aside>
       </div>
 

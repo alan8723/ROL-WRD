@@ -4,20 +4,21 @@ import { ControlesDados } from '../ControlesDados';
 import { HistorialDados } from '../HistorialDados/HistorialDados';
 import './TiradorDados.css';
 
-const MAX_HISTORIAL = 25;
 const DURACION_ANIMACION_MS = 500;
 
 export function TiradorDados({
   mostrarSelectorAutor = false,
   autorFijo = 'Aventurero',
   personajes = [],
+  historial = [],
+  onRegistrarTirada,
+  onLimpiarHistorial,
 }) {
   const [caras, setCaras] = useState(20);
   const [cantidad, setCantidad] = useState(1);
   const [modificador, setModificador] = useState(0);
   const [lanzador, setLanzador] = useState('DM');
   const [tirando, setTirando] = useState(false);
-  const [historial, setHistorial] = useState([]);
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export function TiradorDados({
     timerRef.current = setTimeout(() => {
       const autor = mostrarSelectorAutor ? lanzador : autorFijo;
       const resultado = lanzarDados({ cantidad, caras, modificador, lanzador: autor });
-      setHistorial((prev) => [resultado, ...prev].slice(0, MAX_HISTORIAL));
+      onRegistrarTirada?.(resultado);
       setTirando(false);
       setCantidad(1);
       setModificador(0);
@@ -93,7 +94,7 @@ export function TiradorDados({
         )}
       </div>
 
-      <HistorialDados historial={historial} onLimpiar={() => setHistorial([])} />
+      <HistorialDados historial={historial} onLimpiar={onLimpiarHistorial} />
     </section>
   );
 }

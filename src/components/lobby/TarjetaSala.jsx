@@ -1,5 +1,8 @@
-export function TarjetaSala({ sala, onEntrarDM, onEliminar }) {
-  const cantidadJugadores = sala.participantes?.length || 0;
+export function TarjetaSala({ sala, onEntrarDM, onEntrarJugador, onEliminar }) {
+  const cantidadJugadores =
+    typeof sala.cantidadJugadores === 'number'
+      ? sala.cantidadJugadores
+      : sala.participantes?.length || 0;
 
   return (
     <article className="tarjeta-ix sala-card">
@@ -17,20 +20,33 @@ export function TarjetaSala({ sala, onEntrarDM, onEliminar }) {
       </p>
 
       <div className="sala-card-acciones">
-        <button
-          type="button"
-          className="btn-ix btn-ix-primario btn-ix-sm"
-          onClick={() => onEntrarDM(sala)}
-        >
-          Entrar como DM
-        </button>
-        <button
-          type="button"
-          className="btn-ix btn-ix-peligro btn-ix-sm"
-          onClick={() => onEliminar(sala)}
-        >
-          Eliminar
-        </button>
+        {onEntrarDM && (
+          <button
+            type="button"
+            className="btn-ix btn-ix-primario btn-ix-sm"
+            onClick={() => onEntrarDM(sala)}
+          >
+            Entrar como DM
+          </button>
+        )}
+        {onEntrarJugador && (
+          <button
+            type="button"
+            className="btn-ix btn-ix-secundario btn-ix-sm"
+            onClick={() => onEntrarJugador(sala)}
+          >
+            Entrar como Jugador
+          </button>
+        )}
+        {onEliminar && (
+          <button
+            type="button"
+            className="btn-ix btn-ix-peligro btn-ix-sm"
+            onClick={() => onEliminar(sala)}
+          >
+            Eliminar
+          </button>
+        )}
       </div>
     </article>
   );

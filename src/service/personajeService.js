@@ -1,6 +1,6 @@
 import { supabase } from '../utils/supabaseClient';
 
-function desdeFilaDB(fila) {
+export function desdeFilaDB(fila) {
     return {
         id: fila.id,
         ownerId: fila.owner_id,

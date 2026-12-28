@@ -1,13 +1,18 @@
 import { useState } from 'react';
 
-export function FormUnirseSala({ personajes = [], onUnirse }) {
+export function FormUnirseSala({ personajes = [], onUnirse, deshabilitado = false }) {
   const [codigo, setCodigo] = useState('');
-  const [personajeId, setPersonajeId] = useState(personajes[0]?.id || '');
+  const [personajeId, setPersonajeId] = useState('');
+
+  const idSeleccionado =
+    personajes.some((p) => p.id === personajeId)
+      ? personajeId
+      : personajes[0]?.id || '';
 
   const manejarSubmit = (e) => {
     e.preventDefault();
-    if (!codigo.trim() || !personajeId) return;
-    onUnirse({ codigo: codigo.trim().toUpperCase(), personajeId });
+    if (!codigo.trim() || !idSeleccionado || deshabilitado) return;
+    onUnirse({ codigo: codigo.trim().toUpperCase(), personajeId: idSeleccionado });
   };
 
   return (
@@ -24,13 +29,14 @@ export function FormUnirseSala({ personajes = [], onUnirse }) {
           value={codigo}
           onChange={(e) => setCodigo(e.target.value.toUpperCase())}
           maxLength={8}
+          disabled={deshabilitado}
           required
         />
         <select
           className="input-ix"
-          value={personajeId}
+          value={idSeleccionado}
           onChange={(e) => setPersonajeId(e.target.value)}
-          disabled={personajes.length === 0}
+          disabled={personajes.length === 0 || deshabilitado}
           required
         >
           {personajes.length === 0 ? (
@@ -46,9 +52,9 @@ export function FormUnirseSala({ personajes = [], onUnirse }) {
         <button
           type="submit"
           className="btn-ix btn-ix-secundario"
-          disabled={personajes.length === 0}
+          disabled={personajes.length === 0 || deshabilitado}
         >
-          Entrar como Jugador
+          {deshabilitado ? 'Entrando...' : 'Entrar como Jugador'}
         </button>
       </div>
     </form>

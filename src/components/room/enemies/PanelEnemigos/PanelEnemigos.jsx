@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAuth } from '../../../../context/AuthContext';
 import {
-  obtenerPlantillasBestiario,
-  guardarPlantillaBestiario,
-  eliminarPlantillaBestiario,
-  crearInstanciaEnemigo,
-} from '../../../../utils/bestiarioStorage';
+  obtenerBestiarioUsuario,
+  crearPlantillaBestiario,
+  eliminarPlantillaBestiarioDB,
+} from '../../../../service/bestiarioService';
+import { construirDatosEnemigoSala } from '../../../../utils/enemigos';
 import { FormEnemigoGenerico } from '../FormEnemigoGenerico';
 import { TarjetaEnemigo } from '../TarjetaEnemigo/TarjetaEnemigo';
 import './PanelEnemigos.css';
@@ -12,38 +13,74 @@ import './PanelEnemigos.css';
 export function PanelEnemigos({
   enemigos,
   turnoActivoId = null,
-  onCambiarEnemigos,
+  onAgregarEnemigo,
   onSeleccionarEnemigo,
   onAlternarVisibilidad,
-  onEnemigoEliminado,
+  onEliminarEnemigo,
   onNotificar,
 }) {
-  const [plantillas, setPlantillas] = useState(() => obtenerPlantillasBestiario());
+  const { usuario } = useAuth();
+  const [plantillas, setPlantillas] = useState([]);
+  const [cargandoBestiario, setCargandoBestiario] = useState(Boolean(usuario?.id));
   const [mostrarForm, setMostrarForm] = useState(false);
 
-  const agregarInstancia = (plantilla) => {
-    onCambiarEnemigos((prev) => [...prev, crearInstanciaEnemigo(plantilla, prev)]);
-  };
+  useEffect(() => {
+    if (!usuario?.id) return;
+    let activo = true;
 
-  const guardarYAgregar = (datos) => {
-    const { plantilla, lista } = guardarPlantillaBestiario(datos);
-    setPlantillas(lista);
-    agregarInstancia(plantilla);
-    onNotificar?.(
-      `"${plantilla.nombre}" guardado en el Bestiario y añadido a la batalla.`,
-      'exito'
+    const cargar = async () => {
+      setCargandoBestiario(true);
+      try {
+        const lista = await obtenerBestiarioUsuario(usuario.id);
+        if (activo) setPlantillas(lista);
+      } catch (err) {
+        console.error('Error al cargar bestiario:', err);
+        if (activo) onNotificar?.(err.message || 'No se pudo cargar el bestiario.', 'error');
+      } finally {
+        if (activo) setCargandoBestiario(false);
+      }
+    };
+
+    cargar();
+    return () => {
+      activo = false;
+    };
+  }, [usuario?.id, onNotificar]);
+
+  const agregarInstancia = async (plantilla) => {
+    const datos = construirDatosEnemigoSala(
+      { ...plantilla, visibleParaJugadores: false },
+      enemigos
     );
+    await onAgregarEnemigo?.(datos);
   };
 
-  const borrarPlantilla = (plantilla) => {
+  const guardarYAgregar = async (datos) => {
+    if (!usuario?.id) return;
+    try {
+      const plantilla = await crearPlantillaBestiario(datos, usuario.id);
+      setPlantillas((prev) => [...prev, plantilla]);
+      await agregarInstancia(plantilla);
+      onNotificar?.(
+        `"${plantilla.nombre}" guardado en el Bestiario y añadido a la batalla.`,
+        'exito'
+      );
+    } catch (err) {
+      console.error('Error al guardar en bestiario:', err);
+      onNotificar?.(err.message || 'No se pudo guardar en el bestiario.', 'error');
+    }
+  };
+
+  const borrarPlantilla = async (plantilla) => {
     if (!window.confirm(`¿Eliminar "${plantilla.nombre}" del Bestiario?`)) return;
-    setPlantillas(eliminarPlantillaBestiario(plantilla.id));
-    onNotificar?.(`Plantilla "${plantilla.nombre}" eliminada del Bestiario.`, 'info');
-  };
-
-  const quitarEnemigo = (id) => {
-    onCambiarEnemigos((prev) => prev.filter((e) => e.id !== id));
-    onEnemigoEliminado?.(id);
+    try {
+      await eliminarPlantillaBestiarioDB(plantilla.id);
+      setPlantillas((prev) => prev.filter((p) => p.id !== plantilla.id));
+      onNotificar?.(`Plantilla "${plantilla.nombre}" eliminada del Bestiario.`, 'info');
+    } catch (err) {
+      console.error('Error al eliminar del bestiario:', err);
+      onNotificar?.(err.message || 'No se pudo eliminar del bestiario.', 'error');
+    }
   };
 
   return (
@@ -62,16 +99,19 @@ export function PanelEnemigos({
 
         {mostrarForm && (
           <FormEnemigoGenerico
-            onAgregarBatalla={(datos) => {
-              agregarInstancia(datos);
-              onNotificar?.(`Enemigo "${datos.nombre}" añadido a la batalla (oculto).`, 'info');
+            onAgregarBatalla={async (datos) => {
+              await agregarInstancia(datos);
+              onNotificar?.(
+                `Enemigo "${datos.nombre}" añadido a la batalla (oculto).`,
+                'info'
+              );
             }}
             onGuardarEnBestiario={guardarYAgregar}
             onNotificar={onNotificar}
           />
         )}
 
-        {plantillas.length > 0 && (
+        {!cargandoBestiario && plantillas.length > 0 && (
           <div className="bestiario-barra">
             <span className="bestiario-label">Bestiario guardado:</span>
             <div className="bestiario-chips">
@@ -111,7 +151,7 @@ export function PanelEnemigos({
               esTurnoActivo={turnoActivoId === `enm-${enemigo.id}`}
               onSeleccionar={onSeleccionarEnemigo}
               onAlternarVisibilidad={onAlternarVisibilidad}
-              onEliminar={quitarEnemigo}
+              onEliminar={onEliminarEnemigo}
             />
           ))}
         </div>

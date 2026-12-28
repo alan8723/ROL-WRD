@@ -1,92 +1,144 @@
-import { useState, useEffect } from 'react';
-import { cargarSesionSala, guardarSesionSala } from '../utils/salaStorage';
-import { quitarTurno } from '../utils/combate';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  obtenerMaximosPersonaje,
-  inicializarRecursosJugadores,
-} from '../utils/salaRecursos';
+  obtenerEstadoSala,
+  obtenerParticipantePorId,
+  salaAEstadoCombate,
+} from '../service/salasService';
+import { useSalaRealtime } from './useSalaRealtime';
+import { useAccionesSalaDM, upsertPorId } from './useAccionesSalaDM';
+import { ESTADO_COMBATE_INICIAL } from '../utils/combate';
 
-export function useSesionDM({ codigo, personajes }) {
-  const [sesionInicial] = useState(() => cargarSesionSala(codigo));
-  const [recursosJugadores, setRecursosJugadores] = useState(() =>
-    inicializarRecursosJugadores(personajes, sesionInicial.recursosJugadores)
-  );
-  const [enemigosActivos, setEnemigosActivos] = useState(
-    () => sesionInicial.enemigosActivos
-  );
-  const [estadoCombate, setEstadoCombate] = useState(
-    () => sesionInicial.estadoCombate
-  );
+const MAX_TIRADAS = 25;
+
+export function useSesionDM({ codigo, userId, onNotificar }) {
+  const [sala, setSala] = useState(null);
+  const [participantes, setParticipantes] = useState([]);
+  const [enemigosActivos, setEnemigosActivos] = useState([]);
+  const [tiradas, setTiradas] = useState([]);
+  const [estadoCombate, setEstadoCombate] = useState(ESTADO_COMBATE_INICIAL);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const estadoCombateRef = useRef(estadoCombate);
+  const enviarEventoRef = useRef(null);
 
   useEffect(() => {
-    guardarSesionSala(codigo, { recursosJugadores, enemigosActivos, estadoCombate });
-  }, [codigo, recursosJugadores, enemigosActivos, estadoCombate]);
+    estadoCombateRef.current = estadoCombate;
+  }, [estadoCombate]);
 
-  const ajustarRecurso = (tipo, id, recurso, nuevoValor) => {
-    if (tipo === 'jugador') {
-      setRecursosJugadores((prev) => ({
-        ...prev,
-        [id]: { ...prev[id], [recurso]: nuevoValor },
-      }));
-      return;
-    }
-    const campo = recurso === 'vida' ? 'vidaActual' : 'manaActual';
-    setEnemigosActivos((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, [campo]: nuevoValor } : e))
-    );
-  };
+  useEffect(() => {
+    let activo = true;
+    const cargar = async () => {
+      setCargando(true);
+      setError('');
+      try {
+        const res = await obtenerEstadoSala(codigo);
+        if (!activo) return;
+        if (!res) {
+          setError(`No se encontró la sala "${codigo}".`);
+          return;
+        }
+        setSala(res.sala);
+        setParticipantes(res.participantes);
+        setEnemigosActivos(res.enemigos);
+        setTiradas(res.tiradas);
+        setEstadoCombate(salaAEstadoCombate(res.sala));
+      } catch (err) {
+        console.error('Error al cargar sala DM:', err);
+        if (activo) setError(err.message || 'No se pudo cargar la sala.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+    cargar();
+    return () => {
+      activo = false;
+    };
+  }, [codigo]);
 
-  const restaurarObjetivo = (tipo, id) => {
-    if (tipo === 'jugador') {
-      const pj = personajes.find((p) => p.id === id);
-      if (!pj) return;
-      const max = obtenerMaximosPersonaje(pj);
-      setRecursosJugadores((prev) => ({
-        ...prev,
-        [id]: { vida: max.vida, mana: max.mana },
-      }));
-      return;
-    }
-    setEnemigosActivos((prev) =>
-      prev.map((e) =>
-        e.id === id ? { ...e, vidaActual: e.vidaMax, manaActual: e.manaMax } : e
-      )
-    );
-  };
+  const { enviarEvento } = useSalaRealtime(sala?.id, {
+    onSalaActualizada: (nuevaSala) => {
+      setSala(nuevaSala);
+      setEstadoCombate(salaAEstadoCombate(nuevaSala));
+    },
+    onParticipanteInsertado: async (part) => {
+      const completo = await obtenerParticipantePorId(part.id).catch(() => null);
+      if (completo?.personaje) {
+        setParticipantes((prev) => upsertPorId(prev, completo));
+      }
+    },
+    onParticipanteActualizado: (part) => {
+      setParticipantes((prev) =>
+        prev.map((p) =>
+          p.id === part.id
+            ? { ...p, vidaActual: part.vidaActual, manaActual: part.manaActual }
+            : p
+        )
+      );
+    },
+    onParticipanteEliminado: (id) => {
+      setParticipantes((prev) => prev.filter((p) => p.id !== id));
+    },
+    onEnemigoInsertado: (enm) => setEnemigosActivos((prev) => upsertPorId(prev, enm)),
+    onEnemigoActualizado: (enm) => setEnemigosActivos((prev) => upsertPorId(prev, enm)),
+    onEnemigoEliminado: (id) =>
+      setEnemigosActivos((prev) => prev.filter((e) => e.id !== id)),
+    onTiradaInsertada: (t) =>
+      setTiradas((prev) =>
+        prev.some((x) => x.id === t.id) ? prev : [t, ...prev].slice(0, MAX_TIRADAS)
+      ),
+    onTiradaEliminada: (id) => setTiradas((prev) => prev.filter((t) => t.id !== id)),
+  });
 
-  const restaurarTodos = () => {
-    const completo = {};
-    personajes.forEach((p) => {
-      const max = obtenerMaximosPersonaje(p);
-      completo[p.id] = { vida: max.vida, mana: max.mana };
+  useEffect(() => {
+    enviarEventoRef.current = enviarEvento;
+  }, [enviarEvento]);
+
+  const personajes = useMemo(
+    () => participantes.map((p) => p.personaje).filter(Boolean),
+    [participantes]
+  );
+
+  const recursosJugadores = useMemo(() => {
+    const mapa = {};
+    participantes.forEach((p) => {
+      if (p.personaje) {
+        mapa[p.personaje.id] = { vida: p.vidaActual, mana: p.manaActual };
+      }
     });
-    setRecursosJugadores((prev) => ({ ...prev, ...completo }));
-  };
+    return mapa;
+  }, [participantes]);
 
-  const alternarVisibilidadEnemigo = (id) => {
-    setEnemigosActivos((prev) =>
-      prev.map((e) =>
-        e.id === id
-          ? { ...e, visibleParaJugadores: !e.visibleParaJugadores }
-          : e
-      )
-    );
-  };
-
-  const quitarEnemigoDeTurnos = (id) => {
-    setEstadoCombate((prev) => quitarTurno(prev, `enm-${id}`));
-  };
-
-  return {
-    recursosJugadores,
+  const acciones = useAccionesSalaDM({
+    sala,
+    userId,
+    participantes,
+    setParticipantes,
     enemigosActivos,
     setEnemigosActivos,
-    estadoCombate,
+    setTiradas,
+    estadoCombateRef,
     setEstadoCombate,
-    ajustarRecurso,
-    restaurarObjetivo,
-    restaurarTodos,
-    alternarVisibilidadEnemigo,
-    quitarEnemigoDeTurnos,
+    enviarEvento: (evento, payload) => enviarEventoRef.current?.(evento, payload),
+    onNotificar,
+  });
+
+  return {
+    sala,
+    cargando,
+    error,
+    personajes,
+    recursosJugadores,
+    enemigosActivos,
+    tiradas,
+    estadoCombate,
+    setEstadoCombate: acciones.cambiarEstadoCombate,
+    ajustarRecurso: acciones.ajustarRecurso,
+    restaurarObjetivo: acciones.restaurarObjetivo,
+    restaurarTodos: acciones.restaurarTodos,
+    agregarEnemigo: acciones.agregarEnemigo,
+    alternarVisibilidadEnemigo: acciones.alternarVisibilidadEnemigo,
+    eliminarEnemigo: acciones.eliminarEnemigo,
+    registrarTirada: acciones.registrarTirada,
+    limpiarTiradas: acciones.limpiarTiradas,
   };
 }
