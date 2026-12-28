@@ -1,7 +1,21 @@
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {useAuth} from'../../../context/AuthContext'
 import './Navbar.css';
 
+
 export function Navbar({ hayCambiosSinGuardar, onConfirmarSalida }) {
+
+  const { usuario, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
+
+  const manejarLogout = async () => {
+  const confirmar = window.confirm('¿Seguro que deseas cerrar sesión?');
+  if (!confirmar) return;
+
+  await cerrarSesion();
+  navigate('/login');
+};
+
   const location = useLocation();
 
   const verificarSalida = (evento, destino) => {
@@ -66,6 +80,20 @@ export function Navbar({ hayCambiosSinGuardar, onConfirmarSalida }) {
             <span>Sin guardar</span>
           </li>
         )}
+        {usuario ? (
+  <li>
+    <button type="button" className="nav-btn" onClick={manejarLogout}>
+      Salir
+    </button>
+  </li>
+) : (
+  <li>
+    <NavLink to="/login" className={claseLink}>
+      Iniciar Sesión
+    </NavLink>
+  </li>
+)}
+
       </ul>
     </nav>
   );

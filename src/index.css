@@ -9,8 +9,10 @@ body {
     radial-gradient(circle at top, rgba(251, 246, 234, 0.72) 0%, rgba(239, 227, 200, 0.92) 65%, rgba(203, 183, 150, 0.98) 100%);
   background-color: var(--color-pergamino-base);
   background-image: url('../public/Fondo.jpeg');
-  background-size: cover;
+  background-size: contain;
   background-repeat: no-repeat;
+  background-position: center;
+  background-attachment: fixed;
   font-family: var(--fuente-textos);
   color: var(--color-tinta-oscura);
   min-height: 100vh;
