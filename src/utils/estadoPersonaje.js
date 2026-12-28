@@ -121,6 +121,9 @@ export function construirPaquetePersonaje({
 }) {
   return {
     ...personaje,
+    nivelMinimo: Math.max(personaje.nivelMinimo || 1, personaje.nivel),
+    atributosBase: { ...personaje.atributos },
+    subatributosBase: { ...personaje.subatributos },
     estadisticasCalculadas: {
       vida: vidaTotal,
       mana: manaTotal,

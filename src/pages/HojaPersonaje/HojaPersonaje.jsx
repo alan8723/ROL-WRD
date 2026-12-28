@@ -23,6 +23,7 @@ export function HojaPersonaje({
 
   const {
     personaje,
+    guardando,
     puntosAtrDisponibles,
     obtenerSubatributoTotal,
     vidaTotal,
@@ -59,8 +60,9 @@ export function HojaPersonaje({
             type="button"
             className="btn-hoja btn-guardar-hoja"
             onClick={guardarPersonajeLocal}
+            disabled={guardando}
           >
-            Guardar Personaje
+            {guardando ? 'Guardando...' : 'Guardar Personaje'}
           </button>
           <button type="button" className="btn-hoja btn-limpiar-hoja" onClick={reiniciarHoja}>
             Limpiar Hoja

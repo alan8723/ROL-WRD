@@ -1,21 +1,61 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { datosRazas, datosClases } from '../../data';
-import { obtenerPersonajes, eliminarPersonaje } from '../../utils/storage';
+import {
+  obtenerPersonajesUsuario,
+  eliminarPersonaje,
+} from '../../service/personajeService';
+import { useAuth } from '../../context/AuthContext';
 import './MisPersonajes.css';
 
 export function MisPersonajes({ onNotificar }) {
-  const [personajes, setPersonajes] = useState(() => obtenerPersonajes());
+  const { usuario } = useAuth();
+  const [personajes, setPersonajes] = useState([]);
+  const [cargando, setCargando] = useState(Boolean(usuario?.id));
+  const [error, setError] = useState('');
 
-  const manejarEliminar = (personaje) => {
+  useEffect(() => {
+    if (!usuario?.id) return;
+
+    let activo = true;
+    const cargar = async () => {
+      setCargando(true);
+      setError('');
+      try {
+        const lista = await obtenerPersonajesUsuario(usuario.id);
+        if (activo) setPersonajes(lista);
+      } catch (err) {
+        console.error('Error al cargar personajes:', err);
+        if (activo) {
+          const msg = err.message || 'No se pudieron cargar tus personajes.';
+          setError(msg);
+          onNotificar?.(msg, 'error');
+        }
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
+    cargar();
+    return () => {
+      activo = false;
+    };
+  }, [usuario?.id, onNotificar]);
+
+  const manejarEliminar = async (personaje) => {
     const confirmar = window.confirm(
       `¿Seguro que deseas eliminar a "${personaje.nombre}"? Esta acción no se puede deshacer.`
     );
     if (!confirmar) return;
 
-    const actualizados = eliminarPersonaje(personaje.id);
-    setPersonajes(actualizados);
-    onNotificar?.(`Personaje "${personaje.nombre}" eliminado.`, 'info');
+    try {
+      await eliminarPersonaje(personaje.id);
+      setPersonajes((prev) => prev.filter((p) => p.id !== personaje.id));
+      onNotificar?.(`Personaje "${personaje.nombre}" eliminado.`, 'info');
+    } catch (err) {
+      console.error('Error al eliminar personaje:', err);
+      onNotificar?.(err.message || 'No se pudo eliminar el personaje.', 'error');
+    }
   };
 
   return (
@@ -24,24 +64,26 @@ export function MisPersonajes({ onNotificar }) {
         <div>
           <h1>Mis Personajes</h1>
           <p className="mis-personajes-subtitulo">
-            Galería de héroes guardados en este dispositivo
+            Galería de héroes guardados en tu cuenta
           </p>
         </div>
-        <Link
-          to="/personaje/nuevo"
-          className="btn-galeria btn-galeria-primario"
-        >
+        <Link to="/personaje/nuevo" className="btn-galeria btn-galeria-primario">
           + Nuevo Personaje
         </Link>
       </header>
 
-      {personajes.length === 0 ? (
+      {cargando ? (
+        <div className="galeria-vacia">
+          <p>Cargando personajes...</p>
+        </div>
+      ) : error ? (
+        <div className="galeria-vacia">
+          <p>{error}</p>
+        </div>
+      ) : personajes.length === 0 ? (
         <div className="galeria-vacia">
           <p>Todavía no has creado ningún personaje.</p>
-          <Link
-            to="/personaje/nuevo"
-            className="btn-galeria btn-galeria-primario"
-          >
+          <Link to="/personaje/nuevo" className="btn-galeria btn-galeria-primario">
             Crear mi primer personaje
           </Link>
         </div>

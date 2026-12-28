@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { obtenerPersonajePorId } from '../../utils/storage';
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { obtenerPersonajePorId } from '../../service/personajeService';
 import { usePersonaje } from '../../hooks/usePersonaje';
 import { ResumenCabecera } from '../../components/character/readonly/ResumenCabecera';
 import { ResumenPasivas } from '../../components/character/readonly/ResumenPasivas';
@@ -19,6 +19,7 @@ function EditorPersonaje({
   const navigate = useNavigate();
   const {
     personaje,
+    guardando,
     atributosMinimos,
     subatributosMinimos,
     puntosAtrDisponibles,
@@ -60,8 +61,9 @@ function EditorPersonaje({
             type="button"
             className="btn-ix btn-ix-primario"
             onClick={guardarPersonajeLocal}
+            disabled={guardando}
           >
-            Guardar Cambios
+            {guardando ? 'Guardando...' : 'Guardar Cambios'}
           </button>
           <button
             type="button"
@@ -132,18 +134,50 @@ export function HojaPersonajeEditar({
   onNotificar,
 }) {
   const { id } = useParams();
-  const personajeInicial = id ? obtenerPersonajePorId(id) : null;
-  const noEncontrado = !personajeInicial;
+  const navigate = useNavigate();
+  const [personajeInicial, setPersonajeInicial] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    if (noEncontrado) {
-      onNotificar?.('No se encontró el personaje solicitado.', 'error');
-    }
-  }, [id, noEncontrado, onNotificar]);
+    let activo = true;
+    const cargar = async () => {
+      setCargando(true);
+      try {
+        const encontrado = id ? await obtenerPersonajePorId(id) : null;
+        if (!activo) return;
+        if (!encontrado) {
+          onNotificar?.('No se encontró el personaje solicitado.', 'error');
+          navigate('/personajes', { replace: true });
+          return;
+        }
+        setPersonajeInicial(encontrado);
+      } catch (err) {
+        console.error('Error al cargar personaje:', err);
+        if (!activo) return;
+        onNotificar?.('No se encontró el personaje solicitado.', 'error');
+        navigate('/personajes', { replace: true });
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
 
-  if (noEncontrado) {
-    return <Navigate to="/personajes" replace />;
+    cargar();
+    return () => {
+      activo = false;
+    };
+  }, [id, navigate, onNotificar]);
+
+  if (cargando) {
+    return (
+      <div className="hoja-personaje">
+        <p style={{ textAlign: 'center', padding: '40px 20px' }}>
+          Cargando personaje...
+        </p>
+      </div>
+    );
   }
+
+  if (!personajeInicial) return null;
 
   return (
     <EditorPersonaje
