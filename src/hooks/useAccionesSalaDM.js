@@ -33,6 +33,7 @@ export function useAccionesSalaDM({
   setTiradas,
   estadoCombateRef,
   setEstadoCombate,
+  enviarEvento,
   onNotificar,
 }) {
   const ajustarRecurso = async (tipo, id, recurso, nuevoValor) => {
@@ -126,8 +127,18 @@ export function useAccionesSalaDM({
       prev.map((e) => (e.id === id ? { ...e, visibleParaJugadores: siguiente } : e))
     );
     try {
-      await actualizarEnemigoSala(id, { visibleParaJugadores: siguiente });
+      const actualizado = await actualizarEnemigoSala(id, {
+        visibleParaJugadores: siguiente,
+      });
+      enviarEvento?.('enemigo-visibilidad', {
+        enemigoId: id,
+        visible: siguiente,
+        enemigo: actualizado,
+      });
     } catch (err) {
+      setEnemigosActivos((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, visibleParaJugadores: !siguiente } : e))
+      );
       onNotificar?.(err.message || 'No se pudo cambiar la visibilidad.', 'error');
     }
   };

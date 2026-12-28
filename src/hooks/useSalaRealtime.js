@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import { desdeFilaSala } from '../service/salasService';
 import { desdeFilaParticipante } from '../service/participantesSalaService';
@@ -7,6 +7,7 @@ import { desdeFilaTirada } from '../service/tiradasSalaService';
 
 export function useSalaRealtime(salaId, callbacks) {
   const callbacksRef = useRef(callbacks);
+  const channelRef = useRef(null);
 
   useEffect(() => {
     callbacksRef.current = callbacks;
@@ -17,6 +18,11 @@ export function useSalaRealtime(salaId, callbacks) {
 
     const channel = supabase
       .channel(`sala-${salaId}`)
+      .on('broadcast', { event: 'enemigo-visibilidad' }, ({ payload }) => {
+        if (payload?.enemigoId) {
+          callbacksRef.current?.onEnemigoVisibilidadBroadcast?.(payload);
+        }
+      })
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'salas', filter: `id=eq.${salaId}` },
@@ -40,7 +46,7 @@ export function useSalaRealtime(salaId, callbacks) {
             cb?.onParticipanteInsertado?.(desdeFilaParticipante(payload.new));
           } else if (payload.eventType === 'UPDATE' && payload.new) {
             cb?.onParticipanteActualizado?.(desdeFilaParticipante(payload.new));
-          } else if (payload.eventType === 'DELETE' && payload.old) {
+          } else if (payload.eventType === 'DELETE' && payload.old?.id) {
             cb?.onParticipanteEliminado?.(payload.old.id);
           }
         }
@@ -58,8 +64,15 @@ export function useSalaRealtime(salaId, callbacks) {
           if (payload.eventType === 'INSERT' && payload.new) {
             cb?.onEnemigoInsertado?.(desdeFilaEnemigo(payload.new));
           } else if (payload.eventType === 'UPDATE' && payload.new) {
-            cb?.onEnemigoActualizado?.(desdeFilaEnemigo(payload.new));
-          } else if (payload.eventType === 'DELETE' && payload.old) {
+            if (payload.new.visible_para_jugadores === false) {
+              cb?.onEnemigoActualizado?.({
+                ...desdeFilaEnemigo(payload.new),
+                visibleParaJugadores: false,
+              });
+            } else {
+              cb?.onEnemigoActualizado?.(desdeFilaEnemigo(payload.new));
+            }
+          } else if (payload.eventType === 'DELETE' && payload.old?.id) {
             cb?.onEnemigoEliminado?.(payload.old.id);
           }
         }
@@ -76,15 +89,28 @@ export function useSalaRealtime(salaId, callbacks) {
           const cb = callbacksRef.current;
           if (payload.eventType === 'INSERT' && payload.new) {
             cb?.onTiradaInsertada?.(desdeFilaTirada(payload.new));
-          } else if (payload.eventType === 'DELETE' && payload.old) {
+          } else if (payload.eventType === 'DELETE' && payload.old?.id) {
             cb?.onTiradaEliminada?.(payload.old.id);
           }
         }
       )
       .subscribe();
 
+    channelRef.current = channel;
+
     return () => {
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
   }, [salaId]);
+
+  const enviarEvento = useCallback((event, payload) => {
+    channelRef.current?.send({
+      type: 'broadcast',
+      event,
+      payload,
+    });
+  }, []);
+
+  return { enviarEvento };
 }

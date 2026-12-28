@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   obtenerEstadoSala,
+  obtenerParticipantePorId,
   actualizarRecursosParticipante,
   salaAEstadoCombate,
 } from '../service/salasService';
@@ -16,9 +17,15 @@ function upsertOrdenado(lista, item) {
   return [...sinItem, item].sort((a, b) => (a.orden || 0) - (b.orden || 0));
 }
 
+function upsertPorId(lista, item) {
+  const idx = lista.findIndex((x) => x.id === item.id);
+  if (idx === -1) return [...lista, item];
+  return lista.map((x) => (x.id === item.id ? item : x));
+}
+
 export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotificar }) {
   const [sala, setSala] = useState(null);
-  const [participante, setParticipante] = useState(null);
+  const [participantes, setParticipantes] = useState([]);
   const [enemigosVisibles, setEnemigosVisibles] = useState([]);
   const [tiradas, setTiradas] = useState([]);
   const [estadoCombate, setEstadoCombate] = useState(ESTADO_COMBATE_INICIAL);
@@ -37,14 +44,9 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
           setError(`No se encontró la sala "${codigo}".`);
           return;
         }
-        const mio =
-          res.participantes.find((p) => p.personajeId === personajeIdInicial) ||
-          res.participantes.find((p) => p.userId === userId) ||
-          null;
-
         setSala(res.sala);
-        setParticipante(mio);
-        setEnemigosVisibles(res.enemigos.filter((e) => e.visibleParaJugadores));
+        setParticipantes(res.participantes);
+        setEnemigosVisibles(res.enemigos.filter((e) => e.visibleParaJugadores === true));
         setTiradas(res.tiradas);
         setEstadoCombate(salaAEstadoCombate(res.sala));
       } catch (err) {
@@ -61,7 +63,7 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
   }, [codigo, userId, personajeIdInicial]);
 
   const manejarEnemigoTiempoReal = (enm) => {
-    if (enm.visibleParaJugadores) {
+    if (enm.visibleParaJugadores === true) {
       setEnemigosVisibles((prev) => upsertOrdenado(prev, enm));
     } else {
       setEnemigosVisibles((prev) => prev.filter((e) => e.id !== enm.id));
@@ -73,17 +75,35 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
       setSala(nuevaSala);
       setEstadoCombate(salaAEstadoCombate(nuevaSala));
     },
+    onParticipanteInsertado: async (part) => {
+      const completo = await obtenerParticipantePorId(part.id).catch(() => null);
+      if (completo?.personaje) {
+        setParticipantes((prev) => upsertPorId(prev, completo));
+      }
+    },
     onParticipanteActualizado: (part) => {
-      setParticipante((prev) =>
-        prev && prev.id === part.id
-          ? { ...prev, vidaActual: part.vidaActual, manaActual: part.manaActual }
-          : prev
+      setParticipantes((prev) =>
+        prev.map((p) =>
+          p.id === part.id
+            ? { ...p, vidaActual: part.vidaActual, manaActual: part.manaActual }
+            : p
+        )
       );
+    },
+    onParticipanteEliminado: (id) => {
+      setParticipantes((prev) => prev.filter((p) => p.id !== id));
     },
     onEnemigoInsertado: manejarEnemigoTiempoReal,
     onEnemigoActualizado: manejarEnemigoTiempoReal,
     onEnemigoEliminado: (id) => {
       setEnemigosVisibles((prev) => prev.filter((e) => e.id !== id));
+    },
+    onEnemigoVisibilidadBroadcast: ({ enemigoId, visible, enemigo }) => {
+      if (visible && enemigo) {
+        setEnemigosVisibles((prev) => upsertOrdenado(prev, enemigo));
+      } else {
+        setEnemigosVisibles((prev) => prev.filter((e) => e.id !== enemigoId));
+      }
     },
     onTiradaInsertada: (t) =>
       setTiradas((prev) =>
@@ -92,17 +112,35 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
     onTiradaEliminada: (id) => setTiradas((prev) => prev.filter((t) => t.id !== id)),
   });
 
-  const personaje = participante?.personaje || null;
+  const miParticipante = useMemo(
+    () =>
+      participantes.find((p) => p.personajeId === personajeIdInicial) ||
+      participantes.find((p) => p.userId === userId) ||
+      null,
+    [participantes, personajeIdInicial, userId]
+  );
+  const personaje = miParticipante?.personaje || null;
+
+  const companeros = useMemo(
+    () =>
+      participantes.filter((p) => p.id !== miParticipante?.id && p.personaje),
+    [participantes, miParticipante]
+  );
+
+  const todosPersonajes = useMemo(
+    () => participantes.map((p) => p.personaje).filter(Boolean),
+    [participantes]
+  );
 
   const recursosJugadores = useMemo(() => {
-    if (!participante || !personaje) return {};
-    return {
-      [personaje.id]: {
-        vida: participante.vidaActual,
-        mana: participante.manaActual,
-      },
-    };
-  }, [participante, personaje]);
+    const mapa = {};
+    participantes.forEach((p) => {
+      if (p.personaje) {
+        mapa[p.personaje.id] = { vida: p.vidaActual, mana: p.manaActual };
+      }
+    });
+    return mapa;
+  }, [participantes]);
 
   const combateVisible = useMemo(
     () => filtrarCombateVisible(estadoCombate, enemigosVisibles),
@@ -110,31 +148,29 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
   );
 
   const ajustarRecursoPropio = async (_tipo, id, recurso, nuevoValor) => {
-    if (!participante || !personaje || id !== personaje.id) return;
+    if (!miParticipante || !personaje || id !== personaje.id) return;
     const campo = recurso === 'vida' ? 'vidaActual' : 'manaActual';
     const valor = Math.max(0, nuevoValor);
-    setParticipante((prev) => (prev ? { ...prev, [campo]: valor } : prev));
-    try {
-      await actualizarRecursosParticipante(participante.id, { [campo]: valor });
-    } catch (err) {
-      onNotificar?.(err.message || 'No se pudo actualizar tu recurso.', 'error');
-    }
+    setParticipantes((prev) =>
+      prev.map((p) => (p.id === miParticipante.id ? { ...p, [campo]: valor } : p))
+    );
+    await actualizarRecursosParticipante(miParticipante.id, { [campo]: valor }).catch((err) =>
+      onNotificar?.(err.message || 'No se pudo actualizar tu recurso.', 'error')
+    );
   };
 
   const restaurarPropio = async (_tipo, id) => {
-    if (!participante || !personaje || id !== personaje.id) return;
+    if (!miParticipante || !personaje || id !== personaje.id) return;
     const max = obtenerMaximosPersonaje(personaje);
-    setParticipante((prev) =>
-      prev ? { ...prev, vidaActual: max.vida, manaActual: max.mana } : prev
+    setParticipantes((prev) =>
+      prev.map((p) =>
+        p.id === miParticipante.id ? { ...p, vidaActual: max.vida, manaActual: max.mana } : p
+      )
     );
-    try {
-      await actualizarRecursosParticipante(participante.id, {
-        vidaActual: max.vida,
-        manaActual: max.mana,
-      });
-    } catch (err) {
-      onNotificar?.(err.message || 'No se pudo restaurar tu personaje.', 'error');
-    }
+    await actualizarRecursosParticipante(miParticipante.id, {
+      vidaActual: max.vida,
+      manaActual: max.mana,
+    }).catch((err) => onNotificar?.(err.message || 'No se pudo restaurar tu personaje.', 'error'));
   };
 
   const registrarTirada = async (tirada) => {
@@ -146,9 +182,7 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
         tirada: { ...tirada, lanzador: personaje?.nombre || 'Aventurero' },
       });
       setTiradas((prev) =>
-        prev.some((x) => x.id === guardada.id)
-          ? prev
-          : [guardada, ...prev].slice(0, MAX_TIRADAS)
+        prev.some((x) => x.id === guardada.id) ? prev : [guardada, ...prev].slice(0, MAX_TIRADAS)
       );
     } catch (err) {
       onNotificar?.(err.message || 'No se pudo registrar la tirada.', 'error');
@@ -156,7 +190,8 @@ export function useSesionJugador({ codigo, userId, personajeIdInicial, onNotific
   };
 
   return {
-    sala, cargando, error, personaje, recursosJugadores, enemigosVisibles,
-    combateVisible, tiradas, ajustarRecursoPropio, restaurarPropio, registrarTirada,
+    sala, cargando, error, personaje, companeros, todosPersonajes,
+    recursosJugadores, enemigosVisibles, combateVisible, tiradas,
+    ajustarRecursoPropio, restaurarPropio, registrarTirada,
   };
 }

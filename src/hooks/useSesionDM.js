@@ -19,6 +19,7 @@ export function useSesionDM({ codigo, userId, onNotificar }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const estadoCombateRef = useRef(estadoCombate);
+  const enviarEventoRef = useRef(null);
 
   useEffect(() => {
     estadoCombateRef.current = estadoCombate;
@@ -54,7 +55,7 @@ export function useSesionDM({ codigo, userId, onNotificar }) {
     };
   }, [codigo]);
 
-  useSalaRealtime(sala?.id, {
+  const { enviarEvento } = useSalaRealtime(sala?.id, {
     onSalaActualizada: (nuevaSala) => {
       setSala(nuevaSala);
       setEstadoCombate(salaAEstadoCombate(nuevaSala));
@@ -88,6 +89,10 @@ export function useSesionDM({ codigo, userId, onNotificar }) {
     onTiradaEliminada: (id) => setTiradas((prev) => prev.filter((t) => t.id !== id)),
   });
 
+  useEffect(() => {
+    enviarEventoRef.current = enviarEvento;
+  }, [enviarEvento]);
+
   const personajes = useMemo(
     () => participantes.map((p) => p.personaje).filter(Boolean),
     [participantes]
@@ -113,6 +118,7 @@ export function useSesionDM({ codigo, userId, onNotificar }) {
     setTiradas,
     estadoCombateRef,
     setEstadoCombate,
+    enviarEvento: (evento, payload) => enviarEventoRef.current?.(evento, payload),
     onNotificar,
   });
 

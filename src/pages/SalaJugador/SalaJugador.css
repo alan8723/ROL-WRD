@@ -3,3 +3,7 @@
 .sala-badge-jugador {
   color: var(--color-mana-inicio);
 }
+
+.sala-panel-companeros {
+  margin-top: 16px;
+}

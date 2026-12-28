@@ -24,6 +24,8 @@ export function SalaJugador({ onNotificar }) {
     cargando,
     error,
     personaje,
+    companeros,
+    todosPersonajes,
     recursosJugadores,
     enemigosVisibles,
     combateVisible,
@@ -59,6 +61,10 @@ export function SalaJugador({ onNotificar }) {
     );
   }
 
+  const enemigosSeguros = enemigosVisibles.filter(
+    (e) => e.visibleParaJugadores === true
+  );
+
   const objetivoEdicion =
     editandoPropio && personaje
       ? construirObjetivoEdicion({
@@ -80,7 +86,7 @@ export function SalaJugador({ onNotificar }) {
           </span>
           <h1>{sala.nombre}</h1>
           <p className="sala-subtitulo">
-            Mesa Virtual — Estado de tu aventurero, enemigos revelados y tiradas
+            Mesa Virtual — Tu aventurero, compañeros, enemigos revelados y tiradas
           </p>
         </div>
 
@@ -93,8 +99,8 @@ export function SalaJugador({ onNotificar }) {
 
       <PanelTurnos
         estadoCombate={combateVisible}
-        personajes={personaje ? [personaje] : []}
-        enemigos={enemigosVisibles}
+        personajes={todosPersonajes}
+        enemigos={enemigosSeguros}
         soloLectura
       />
 
@@ -123,8 +129,32 @@ export function SalaJugador({ onNotificar }) {
             )}
           </section>
 
+          {companeros.length > 0 && (
+            <section className="sala-panel-grupo sala-panel-companeros">
+              <h2 className="sala-seccion-titulo">
+                Compañeros en mesa ({companeros.length})
+              </h2>
+              <div className="sala-lista-personajes">
+                {companeros.map((comp) => {
+                  const pj = comp.personaje;
+                  const max = obtenerMaximosPersonaje(pj);
+                  return (
+                    <TarjetaJugadorMesa
+                      key={comp.id}
+                      personaje={pj}
+                      actual={recursosJugadores[pj.id] || max}
+                      maximos={max}
+                      puedeEditar={false}
+                      esTurnoActivo={combateVisible.turnoActivoId === `pj-${pj.id}`}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           <ListaEnemigosVisibles
-            enemigos={enemigosVisibles}
+            enemigos={enemigosSeguros}
             turnoActivoId={combateVisible.turnoActivoId}
           />
         </div>
