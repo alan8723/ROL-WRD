@@ -10,6 +10,9 @@ import { MisPersonajes } from './pages/MisPersonajes/MisPersonajes';
 import { SalaDM } from './pages/SalaDM/SalaDM';
 import { SalaJugador } from './pages/SalaJugador/SalaJugador';
 import { NoEncontrada } from './pages/NoEncontrada';
+import { LoginPage } from './pages/LoginPage/LoginPage';
+import { RegisterPage } from './pages/RegisterPage/RegisterPage';
+import { RutaProtegida } from './components/auth/RutaProtejida';
 
 export function App() {
   const [hayCambiosSinGuardar, setHayCambiosSinGuardar] = useState(false);
@@ -33,45 +36,68 @@ export function App() {
 
       <main className="app-contenido">
         <Routes>
-          <Route path="/" element={<Inicio />} />
-          <Route
-            path="/personajes"
-            element={<MisPersonajes onNotificar={mostrarAviso} />}
-          />
-          <Route
-            path="/personaje/nuevo"
-            element={
-              <HojaPersonaje
-                modo="crear"
-                hayCambiosSinGuardar={hayCambiosSinGuardar}
-                setHayCambiosSinGuardar={setHayCambiosSinGuardar}
-                onNotificar={mostrarAviso}
-              />
-            }
-          />
-          <Route
-            path="/personaje/:id/editar"
-            element={
-              <HojaPersonajeEditar
-                hayCambiosSinGuardar={hayCambiosSinGuardar}
-                setHayCambiosSinGuardar={setHayCambiosSinGuardar}
-                onNotificar={mostrarAviso}
-              />
-            }
-          />
-          <Route
-            path="/salas"
-            element={<Salas onNotificar={mostrarAviso} />}
-          />
-          <Route
-            path="/sala/:codigo/dm"
-            element={<SalaDM onNotificar={mostrarAviso} />}
-          />
-          <Route
-            path="/sala/:codigo/jugador"
-            element={<SalaJugador />}
-          />
-          <Route path="*" element={<NoEncontrada />} />
+        <Route path="/" element={<Inicio />} />
+<Route path="/login" element={<LoginPage onNotificar={mostrarAviso} />} />
+<Route path="/register" element={<RegisterPage onNotificar={mostrarAviso} />} />
+
+<Route
+  path="/personajes"
+  element={
+    <RutaProtegida>
+      <MisPersonajes onNotificar={mostrarAviso} />
+    </RutaProtegida>
+  }
+/>
+<Route
+  path="/personaje/nuevo"
+  element={
+    <RutaProtegida>
+      <HojaPersonaje
+        modo="crear"
+        hayCambiosSinGuardar={hayCambiosSinGuardar}
+        setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+        onNotificar={mostrarAviso}
+      />
+    </RutaProtegida>
+  }
+/>
+<Route
+  path="/personaje/:id/editar"
+  element={
+    <RutaProtegida>
+      <HojaPersonajeEditar
+        hayCambiosSinGuardar={hayCambiosSinGuardar}
+        setHayCambiosSinGuardar={setHayCambiosSinGuardar}
+        onNotificar={mostrarAviso}
+      />
+    </RutaProtegida>
+  }
+/>
+<Route
+  path="/salas"
+  element={
+    <RutaProtegida>
+      <Salas onNotificar={mostrarAviso} />
+    </RutaProtegida>
+  }
+/>
+<Route
+  path="/sala/:codigo/dm"
+  element={
+    <RutaProtegida>
+      <SalaDM onNotificar={mostrarAviso} />
+    </RutaProtegida>
+  }
+/>
+<Route
+  path="/sala/:codigo/jugador"
+  element={
+    <RutaProtegida>
+      <SalaJugador onNotificar={mostrarAviso} />
+    </RutaProtegida>
+  }
+/>
+<Route path="*" element={<NoEncontrada />} />
         </Routes>
       </main>
 
